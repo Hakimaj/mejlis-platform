@@ -42,5 +42,6 @@ export interface DataTableProps<TData> {
   emptyTitle?: string;
   emptyDescription?: string;
   toolbarActions?: ReactNode;
+  renderBulkActions?: (selectedRows: TData[], clearSelection: () => void) => ReactNode;
   getRowId?: (row: TData) => string;
 }

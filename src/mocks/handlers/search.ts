@@ -116,7 +116,7 @@ export const searchHandlers = [
       .filter((event) => event.status === 'published' && new Date(event.startDateTime) > new Date())
       .sort((a, b) => a.startDateTime.localeCompare(b.startDateTime))[0];
 
-    const items: NotificationItem[] = [];
+    const items: NotificationItem[] = [...db.customNotifications];
     if (pending > 0) {
       items.push({
         id: 'ntf-pending',

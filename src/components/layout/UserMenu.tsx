@@ -180,6 +180,10 @@ export function UserMenu() {
           )}
 
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate('/profile')}>
+            <UserCog className="mr-2 h-4 w-4" />
+            {t('topbar.profile')}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={signOut} className="text-destructive focus:text-destructive">
             <LogOut className="mr-2 h-4 w-4" />
             {t('topbar.logout')}

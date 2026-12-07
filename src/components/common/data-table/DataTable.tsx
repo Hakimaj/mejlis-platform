@@ -45,6 +45,7 @@ export function DataTable<TData>({
   emptyTitle,
   emptyDescription,
   toolbarActions,
+  renderBulkActions,
   getRowId,
 }: DataTableProps<TData>) {
   const { t } = useTranslation();
@@ -134,7 +135,11 @@ export function DataTable<TData>({
           <span className="font-medium">
             {t('table.selectedCount', { count: selectedRows.length })}
           </span>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            {renderBulkActions?.(
+              selectedRows.map((row) => row.original),
+              () => setRowSelection({}),
+            )}
             <Button
               type="button"
               variant="outline"

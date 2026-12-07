@@ -46,7 +46,9 @@ export default function MasjidsPage() {
 
   const filterIds = useMemo(() => ['status', 'landStatus', 'subCityId'], []);
   const { state, setState } = useTableQueryState({ filterIds, defaultPageSize: 10 });
-  const { data: subCities } = useSubCities('c-bahirdar');
+  const subCityCityId =
+    !isSuperAdmin || !zoneFilter || zoneFilter === 'z-bahirdar' ? 'c-bahirdar' : undefined;
+  const { data: subCities } = useSubCities(subCityCityId);
 
   const { data, isLoading, isError, refetch } = useInstitutions({
     type: 'masjid',
@@ -245,8 +247,13 @@ export default function MasjidsPage() {
           </Badge>
         }
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <a href="?landStatus=no_map">{t('dashboard.stats.withoutMap')}</a>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setState({ filters: { landStatus: 'no_map' }, page: 1 })}
+          >
+            {t('dashboard.stats.withoutMap')}
           </Button>
         }
       />

@@ -8,7 +8,8 @@
     "skipToContent": "Skip to main content",
     "description": "One system to manage masjids, institutions, people and fundraising across the region.",
     "tagline": "Serving together, with trust and integrity.",
-    "phase": "Phase 1"
+    "phase": "Phase 1",
+    "offlineBanner": "You are offline. Check your internet connection."
   },
   "nav": {
     "groups": {
@@ -99,7 +100,8 @@
     "toggleSidebar": "Toggle sidebar",
     "density": "Density",
     "comfortable": "Comfortable",
-    "compact": "Compact"
+    "compact": "Compact",
+    "none": "None"
   },
   "topbar": {
     "search": "Search or jump to",
@@ -251,7 +253,11 @@
       "fundNote": "Zakat is shown separately and never mixed with other funds.",
       "masjidsByZone": "Masjids by zone",
       "masjidsByZoneSubtitle": "Number of registered masjids",
-      "noData": "Not enough data to display."
+      "noData": "Not enough data to display.",
+      "lineMode": "Line",
+      "stackedMode": "Stacked",
+      "byLandStatus": "Institutions by land status",
+      "compareZones": "Compare zones"
     },
     "panels": {
       "recentDonations": "Recent donations",
@@ -282,7 +288,16 @@
       "duplicate_name": "Duplicate name",
       "missing_map": "Land map missing",
       "missing_phone": "Phone number missing",
-      "campaign_overdue": "Campaign end date has passed"
+      "campaign_overdue": "Campaign end date has passed",
+      "term_ended": "Leader term ended",
+      "campaign_low_progress": "Ending soon below 50% of goal",
+      "pending_verification": "Pending gateway verification"
+    },
+    "ranges": {
+      "this_week": "This week",
+      "this_month": "This month",
+      "this_year": "This year",
+      "custom": "Custom range"
     }
   },
   "table": {
@@ -350,7 +365,137 @@
       "other": "Other"
     },
     "subCity": "Sub-city / kebele",
-    "zone": "Located in zone"
+    "zone": "Located in zone",
+    "columns": {
+      "no": "No.",
+      "zone": "Zone",
+      "completeness": "Complete",
+      "updatedAt": "Last updated"
+    },
+    "filters": {
+      "city": "City / Woreda",
+      "yearRange": "Year founded",
+      "from": "From",
+      "to": "To",
+      "areaRange": "Area (m²)",
+      "min": "Min",
+      "max": "Max",
+      "missingData": "Missing data",
+      "hasMapDoc": "Has map document"
+    },
+    "views": {
+      "table": "Table",
+      "map": "Map"
+    },
+    "actions": {
+      "view": "View details",
+      "open": "Open",
+      "checkDuplicate": "Check duplicates"
+    },
+    "bulk": {
+      "changeStatus": "Change status",
+      "statusUpdated": "Status updated.",
+      "submitApproval": "Submit for approval",
+      "submitted": "Submitted for approval.",
+      "deleted": "Selected records deleted."
+    },
+    "duplicate": {
+      "noneFound": "No similar names found.",
+      "foundCount": "{{count}} similar records found.",
+      "warningTitle": "Possible duplicate records found",
+      "warningHint": "Review these existing records before saving:"
+    },
+    "deleteConfirm": {
+      "title": "Delete institution?",
+      "description": "\"{{name}}\" will be permanently removed."
+    },
+    "deletedToast": "Institution deleted.",
+    "verified": "Verified",
+    "docKinds": {
+      "deed_map": "Deed / Map",
+      "photo": "Photo",
+      "letter": "Letter",
+      "other": "Other"
+    },
+    "acquiredBy": {
+      "waqf": "Waqf",
+      "purchase": "Purchased",
+      "around_masjid": "Around masjid",
+      "other": "Other"
+    },
+    "map": {
+      "noCoordinates": "No records with coordinates found.",
+      "clusterCount": "{{count}} institutions",
+      "pickerHint": "Click on the map or drag the pin to set coordinates.",
+      "useCurrentLocation": "Use my current location",
+      "geoUnsupported": "Geolocation is not supported by this browser.",
+      "geoFailed": "Could not retrieve current location."
+    },
+    "errors": {
+      "nameRequired": "Amharic name is required.",
+      "zoneRequired": "Please select a zone.",
+      "cityRequired": "Please select a city.",
+      "areaPositive": "Area must be greater than zero."
+    },
+    "form": {
+      "createShort": "New institution",
+      "createTitle": "Register new {{type}}",
+      "editTitle": "Edit institution",
+      "nameAm": "Name (Amharic)",
+      "nameEn": "Name (English)",
+      "parentInstitution": "Parent institution (e.g. Masjid)",
+      "kebele": "Kebele",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "managerName": "Manager name",
+      "managerPhone": "Manager phone",
+      "schoolLevel": "School level",
+      "coordinatorName": "Coordinator name",
+      "coordinatorPhone": "Coordinator phone",
+      "acquiredBy": "Acquired by",
+      "usedFor": "Used for",
+      "selectPerson": "Select person",
+      "createPersonInline": "Create new person",
+      "saveDraft": "Save as draft",
+      "saveAndSubmit": "Save and submit for approval",
+      "savedDraftToast": "Saved as draft.",
+      "submittedToast": "Saved and submitted for approval.",
+      "restoreDraftPrompt": "An unsaved local draft was found. Restore it?",
+      "restoreDraft": "Restore draft",
+      "discardDraft": "Discard",
+      "unsavedTitle": "Unsaved changes",
+      "unsavedDescription": "You have unsaved changes. Leave without saving?",
+      "completenessHint": "Add {{field}} to reach {{percent}}% complete.",
+      "sections": {
+        "0": "Basic info",
+        "1": "Location & map",
+        "2": "Land & size",
+        "3": "Type-specific details",
+        "4": "Leadership & contacts",
+        "5": "Documents",
+        "6": "Remarks"
+      }
+    },
+    "detail": {
+      "printSubtitle": "Institution Profile Sheet",
+      "print": "Print",
+      "share": "Share link",
+      "linkCopied": "Link copied to clipboard.",
+      "keyFacts": "Key facts",
+      "locationMap": "Location map",
+      "noPeople": "No leadership assigned.",
+      "noDocuments": "No documents uploaded.",
+      "linkedInstitutions": "Linked institutions",
+      "linkedCampaigns": "Linked campaigns",
+      "noHistory": "No change history yet.",
+      "tabs": {
+        "overview": "Overview",
+        "people": "People",
+        "documents": "Documents",
+        "linked": "Linked records",
+        "history": "History"
+      }
+    }
   },
   "masjids": {
     "subtitle": "The registry of masjids.",
@@ -416,7 +561,8 @@
     "pendingApprovals": "{{count}} approvals are waiting.",
     "zakatReview": "{{count}} zakat review is waiting.",
     "dataQuality": "{{count}} records need attention.",
-    "upcomingEvent": "Upcoming: {{title}}"
+    "upcomingEvent": "Upcoming: {{title}}",
+    "approvalUpdated": "Approval ({{kind}}) updated: {{action}}"
   },
   "command": {
     "title": "Command palette",
@@ -484,5 +630,415 @@
     "remove": "Remove",
     "preview": "Preview",
     "dropHere": "Drop to upload"
+  },
+  "people": {
+    "createTitle": "Register person",
+    "editTitle": "Edit person",
+    "createdToast": "Person registered.",
+    "updatedToast": "Person updated.",
+    "deletedToast": "Person deleted.",
+    "orgChart": "Org chart",
+    "unassigned": "Unassigned",
+    "publicBadge": "Public",
+    "privateBadge": "Internal only",
+    "duplicateWarning": "Possible duplicate person found: {{names}}",
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "positions": "Positions",
+      "notes": "Remarks",
+      "uploadPhoto": "Upload photo",
+      "cropZoom": "Zoom crop",
+      "isPublic": "Public visibility",
+      "isPublicHint": "When enabled, name and role may appear on the public council site."
+    },
+    "filters": {
+      "body": "Body",
+      "institution": "Institution",
+      "contact": "Contact",
+      "hasContact": "Has phone/email",
+      "noContact": "Missing contact",
+      "titlePlaceholder": "Filter by title..."
+    },
+    "bodies": {
+      "zone_executive": "Zone executive",
+      "ulama_council": "Ulama council",
+      "youth": "Youth",
+      "women": "Women",
+      "scholars": "Scholars",
+      "sharia_court": "Sharia court",
+      "masjid_committee": "Masjid committee"
+    },
+    "positions": {
+      "add": "Add position",
+      "empty": "No positions recorded.",
+      "title": "Title",
+      "termStart": "Term start",
+      "termEnd": "Term end",
+      "endTerm": "End term",
+      "expiringSoon": "Term ends in 30 days",
+      "addedToast": "Position added."
+    },
+    "deleteConfirm": {
+      "title": "Delete person?",
+      "description": "\"{{name}}\" will be removed."
+    },
+    "errors": {
+      "nameRequired": "Full name is required.",
+      "invalidPhone": "Enter a valid Ethiopian phone number (09... / +2519...).",
+      "invalidEmail": "Enter a valid email address."
+    }
+  },
+  "import": {
+    "button": "Import from Excel",
+    "title": "Excel Import Wizard",
+    "stepProgress": "Step {{step}} of {{total}}",
+    "templateHint": "Download a blank Excel template with the council Amharic headers.",
+    "downloadTemplate": "Download blank template",
+    "uploadPrompt": "Upload an Excel or CSV file",
+    "emptyFile": "The file is empty or has no headers.",
+    "parseError": "Could not read the spreadsheet file.",
+    "targetType": "Target institution type",
+    "sheet": "Worksheet",
+    "mappingHint": "Map the spreadsheet columns to system fields.",
+    "skipColumn": "— Skip —",
+    "validate": "Validate & preview",
+    "readyCount": "Ready to import: {{count}}",
+    "errorCount": "Blocking errors: {{count}}",
+    "downloadIssues": "Download issues (.xlsx)",
+    "ignore": "Ignore",
+    "issues": "Warnings / Errors",
+    "matchTo": "Match to \"{{name}}\"",
+    "confirmImport": "Import {{count}} records",
+    "completedToast": "{{count}} records imported.",
+    "summaryTitle": "Import complete",
+    "created": "Created",
+    "updated": "Updated",
+    "skipped": "Skipped",
+    "errorsLabel": "Errors",
+    "fields": {
+      "nameAm": "Name (Amharic)",
+      "nameEn": "Name (English)",
+      "zone": "Zone",
+      "subCityKebele": "Sub-city / Kebele",
+      "areaSqm": "Area (m²)",
+      "yearFounded": "Year founded",
+      "landStatus": "Land holding",
+      "hasMap": "Has/no map",
+      "phone": "Phone",
+      "notes": "Remarks",
+      "subCityId": "Sub-city",
+      "kebele": "Kebele",
+      "coordinates": "Coordinates",
+      "documents": "Documents"
+    },
+    "messages": {
+      "missingName": "Name is missing (blocking)",
+      "missingArea": "Area is missing",
+      "missingYear": "Year founded is missing",
+      "unknownSubCity": "Unknown sub-city spelling",
+      "masjidInZone": "Text \"መስጂድ\" found in zone column",
+      "phoneMissingZero": "Phone missing leading 0 (auto-fixed)",
+      "probableDuplicate": "Probable duplicate in registry"
+    }
+  },
+  "lookups": {
+    "subtitle": "Manage zones, cities, sub-cities and sub-city spelling aliases.",
+    "saved": "Saved.",
+    "aliasPlaceholder": "Spelling alias (e.g. ዳ/ሚንለክ)",
+    "tabs": {
+      "zones": "Zones",
+      "cities": "Cities / Woredas",
+      "subCities": "Sub-cities",
+      "aliases": "Spelling aliases"
+    }
+  },
+  "campaigns": {
+    "views": {
+      "cards": "Cards"
+    },
+    "sort": {
+      "newest": "Newest",
+      "closestGoal": "Closest to goal",
+      "endingSoon": "Ending soon"
+    },
+    "daysLeft": "{{count}} days left",
+    "raised": "Raised",
+    "donorCount": "Donors",
+    "averageGift": "Average gift",
+    "zakatWarningTitle": "Zakat Campaign Notice",
+    "zakatWarningBody": "Zakat campaigns must be reviewed and approved by the Ulama committee before publication.",
+    "zakatRequiredError": "Ulama committee Zakat approval is required before activating.",
+    "fields": {
+      "title": "Title",
+      "category": "Category",
+      "fundType": "Fund type",
+      "progress": "Progress",
+      "zakat": "Zakat",
+      "description": "Description",
+      "goalAmount": "Goal amount (ETB)"
+    },
+    "categories": {
+      "building": "Building",
+      "feeding": "Feeding",
+      "zakat": "Zakat",
+      "sadaqah": "Sadaqah",
+      "education": "Education",
+      "emergency": "Emergency"
+    },
+    "fundNotes": {
+      "zakat": "Strictly for eligible Zakat recipients; tracked separately from all other funds.",
+      "sadaqah": "Voluntary charity for general community support.",
+      "waqf": "Endowment and permanent building/property projects.",
+      "emergency": "Rapid response for urgent humanitarian needs."
+    },
+    "form": {
+      "createTitle": "Create campaign",
+      "editTitle": "Edit campaign",
+      "coverImage": "Cover image",
+      "suggestedAmounts": "Suggested amounts",
+      "allowRecurring": "Allow recurring donations",
+      "beneficiary": "Beneficiary description",
+      "budgetTable": "Budget breakdown",
+      "budgetItem": "Item",
+      "budgetTotal": "Total budget",
+      "steps": {
+        "1": "Basics",
+        "2": "Goal & dates",
+        "3": "Beneficiary",
+        "4": "Fund rules",
+        "5": "Budget & docs",
+        "6": "Review"
+      }
+    },
+    "tabs": {
+      "updates": "Updates",
+      "approvalHistory": "Approval history"
+    },
+    "updates": {
+      "titlePlaceholder": "Update title",
+      "contentPlaceholder": "Progress details...",
+      "post": "Post update",
+      "posted": "Update posted."
+    },
+    "actions": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "complete": "Mark completed"
+    },
+    "errors": {
+      "titleRequired": "Campaign title is required.",
+      "descriptionRequired": "Description must be at least 5 characters.",
+      "goalPositive": "Goal amount must be greater than zero."
+    }
+  },
+  "donations": {
+    "date": "Date",
+    "donor": "Donor",
+    "amount": "Amount",
+    "gateway": "Gateway",
+    "txRef": "Tx reference",
+    "detailTitle": "Donation details",
+    "timelineTitle": "Payment timeline",
+    "receiptTitle": "Donation Receipt",
+    "receiptNumber": "Receipt number",
+    "amountWords": "Amount in words",
+    "reverify": "Re-verify with gateway",
+    "reverifiedToast": "Donation verified.",
+    "resendReceipt": "Resend receipt (SMS/Email)",
+    "receiptSent": "Receipt resent.",
+    "recordOffline": "Record offline donation",
+    "offlineRecorded": "Offline donation recorded.",
+    "depositSlip": "Deposit slip",
+    "reconcile": "Reconcile CSV",
+    "reconcilePrompt": "Upload gateway settlement CSV",
+    "csvAmount": "CSV amount",
+    "systemAmount": "System amount",
+    "resolve": "Resolve",
+    "resolvedToast": "Mismatch resolved.",
+    "gateways": {
+      "cash": "Cash",
+      "bank": "Bank transfer"
+    },
+    "timeline": {
+      "created": "Created",
+      "gateway_redirected": "Gateway redirected",
+      "webhook_received": "Webhook received",
+      "verified": "Verified"
+    },
+    "reconcileStatus": {
+      "matched": "Matched",
+      "missing_in_system": "Missing in system",
+      "amount_mismatch": "Amount mismatch"
+    }
+  },
+  "expenses": {
+    "spent": "Spent",
+    "balance": "Balance",
+    "publishReport": "Publish expense report",
+    "reportPublished": "Expense report marked public-ready.",
+    "createTitle": "Record expense",
+    "createdToast": "Expense recorded.",
+    "receipt": "Receipt",
+    "receiptRequired": "Required",
+    "receiptRequiredError": "Receipt upload is required for expenses above ETB 10,000.",
+    "zakatCategoryWarning": "Warning: This expense category may be ineligible for a Zakat campaign.",
+    "categories": {
+      "construction_materials": "Construction materials",
+      "labor": "Labor",
+      "food": "Food",
+      "transport": "Transport",
+      "administrative": "Administrative",
+      "other": "Other"
+    }
+  },
+  "events": {
+    "createTitle": "Create event",
+    "editTitle": "Edit event",
+    "createdToast": "Event created.",
+    "updatedToast": "Event updated.",
+    "capacity": "Capacity",
+    "startDateTime": "Start",
+    "endDateTime": "End",
+    "paidEvent": "Paid event",
+    "price": "Price (ETB)",
+    "linkedCampaign": "Linked campaign",
+    "registrationDeadline": "Registration deadline",
+    "totalCount": "Total events: {{count}}",
+    "registerAttendee": "Register attendee",
+    "registeredToast": "Attendee registered.",
+    "sendReminder": "Send reminder",
+    "reminderSent": "Reminder sent to {{count}} attendees.",
+    "cancelEvent": "Cancel event",
+    "cancelReasonPlaceholder": "Cancellation reason...",
+    "cancelPreview": "Cancellation notice will be sent to {{count}} registered attendees.",
+    "cancelledToast": "Event cancelled.",
+    "checkInSearch": "Search by name or phone to check in...",
+    "checkedIn": "Checked in",
+    "markCheckIn": "Check in",
+    "calendar": {
+      "month": "Month",
+      "week": "Week"
+    },
+    "types": {
+      "lecture": "Lecture",
+      "eid_prayer": "Eid prayer",
+      "fundraiser_dinner": "Fundraiser dinner",
+      "training": "Training",
+      "hajj_umrah": "Hajj/Umrah orientation",
+      "meeting": "Meeting",
+      "other": "Other"
+    }
+  },
+  "approvals": {
+    "approve": "Approve",
+    "requestChanges": "Request changes",
+    "reject": "Reject",
+    "before": "Before",
+    "after": "After",
+    "comments": "Comments",
+    "commentPlaceholder": "Add comment or reason...",
+    "commentRequired": "Please enter a comment or rationale.",
+    "decisionSaved": "Decision recorded.",
+    "zakatReviewTitle": "Ulama Committee Zakat Review",
+    "zakatCategory": "Zakat beneficiary category",
+    "zakatChecklist": "Verification checklist",
+    "scholarNote": "Scholar rationale / note",
+    "tabs": {
+      "all": "All",
+      "institution": "Institutions",
+      "campaign": "Campaigns",
+      "zakat": "Zakat review",
+      "expense": "Expenses",
+      "role_request": "Role requests"
+    },
+    "zakatCategories": {
+      "fuqara": "The poor (Al-Fuqara)",
+      "masakin": "The needy (Al-Masakin)",
+      "amilin": "Zakat administrators",
+      "muallaf": "Reconciliation of hearts",
+      "riqab": "Freeing captives",
+      "gharimin": "Debtors (Al-Gharimin)",
+      "fi_sabilillah": "In the cause of Allah",
+      "ibn_sabil": "Stranded travelers"
+    },
+    "checklist": {
+      "eligibleBeneficiaries": "Beneficiaries meet Zakat eligibility criteria",
+      "separateAccount": "Zakat funds are tracked separately",
+      "clearDistributionPlan": "Clear distribution plan documented"
+    }
+  },
+  "reports": {
+    "scheduleEmail": "Schedule by email",
+    "scheduledToast": "Report schedule saved.",
+    "types": {
+      "registry_summary": "Registry summary by zone",
+      "land_ownership": "Land-ownership report",
+      "leadership_directory": "Leadership directory",
+      "fundraising_summary": "Fundraising summary",
+      "zakat_statement": "Zakat statement (Ulama)",
+      "events_summary": "Events summary",
+      "data_completeness": "Data completeness"
+    }
+  },
+  "users": {
+    "invite": "Invite user",
+    "rolesMatrix": "Roles & permissions matrix",
+    "role": "Role",
+    "lastLogin": "Last login",
+    "resetPassword": "Reset password",
+    "resetSent": "Password reset link sent.",
+    "forceLogout": "Force logout",
+    "forcedLogout": "User session revoked.",
+    "invitedToast": "User invited.",
+    "inviteLink": "Invite link preview",
+    "sendInvite": "Send invite"
+  },
+  "audit": {
+    "actionFilter": "Filter by action...",
+    "entityFilter": "Filter by entity...",
+    "user": "User",
+    "action": "Action",
+    "entity": "Entity"
+  },
+  "settings": {
+    "tabs": {
+      "organization": "Organization",
+      "payments": "Payments",
+      "notifications": "Notifications",
+      "fundRules": "Fund rules",
+      "security": "Security",
+      "data": "Data & Lookups"
+    },
+    "keysWarning": "Mock preview only. Real payment gateway secret keys are never stored in the frontend.",
+    "testPayment": "Send test payment",
+    "testPaymentOk": "Test payment to {{gateway}} succeeded.",
+    "expenseThreshold": "Expense approval threshold (ETB)",
+    "receiptThreshold": "Receipt-required threshold (ETB)",
+    "sessionTimeout": "Inactivity session timeout",
+    "minPassword": "Minimum password length",
+    "backupStatus": "Last backup status"
+  },
+  "profile": {
+    "requestZoneAccess": "Request zone access",
+    "accessRequested": "Access request submitted to Approvals."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "commandPalette": "Open command palette",
+    "focusSearch": "Focus search input",
+    "newItem": "New record (on registry list pages)",
+    "help": "Open keyboard shortcuts help"
+  },
+  "tour": {
+    "s1Title": "Welcome to Majlis Admin",
+    "s1Body": "Manage institutions, council leadership, fundraising campaigns, events, and approvals in one place.",
+    "s2Title": "Language, Calendar & Theme",
+    "s2Body": "Switch between Ethiopian, Gregorian, and Hijri calendars or toggle Amharic/English from the top bar.",
+    "s3Title": "Command Palette & Shortcuts",
+    "s3Body": "Press Ctrl+K to search anywhere or ? to view keyboard shortcuts.",
+    "skip": "Skip",
+    "done": "Get started"
   }
 }

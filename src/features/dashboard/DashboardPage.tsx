@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Building2,
   CalendarDays,
@@ -8,11 +9,19 @@ import {
   Megaphone,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useDashboardSummary } from '@/hooks/use-api-queries';
+import { useDashboardWithRange } from '@/hooks/use-phase4-queries';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { usePermissions } from '@/hooks/use-permissions';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DateText } from '@/components/common/DateText';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
@@ -37,7 +46,15 @@ export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
   const { role } = usePermissions();
   const zoneFilter = useUiStore((state) => state.zoneFilter);
-  const { data, isLoading, isError, refetch } = useDashboardSummary(zoneFilter);
+  const [range, setRange] = useState<'this_week' | 'this_month' | 'this_year' | 'custom'>('this_month');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const { data, isLoading, isError, refetch } = useDashboardWithRange({
+    zoneId: zoneFilter,
+    range,
+    dateFrom: range === 'custom' ? dateFrom || undefined : undefined,
+    dateTo: range === 'custom' ? dateTo || undefined : undefined,
+  });
   const locale = i18n.language === 'en' ? 'en' : 'am';
 
   const hour = new Date().getHours();
@@ -74,7 +91,25 @@ export default function DashboardPage() {
             <DateText value={new Date()} withWeekday />
           </p>
         </div>
-        <p className="max-w-md text-sm text-muted-foreground lg:text-right">{t('dashboard.subtitle')}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={range} onValueChange={(v) => setRange(v as typeof range)}>
+            <SelectTrigger className="h-9 w-40 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="this_week">{t('dashboard.ranges.this_week')}</SelectItem>
+              <SelectItem value="this_month">{t('dashboard.ranges.this_month')}</SelectItem>
+              <SelectItem value="this_year">{t('dashboard.ranges.this_year')}</SelectItem>
+              <SelectItem value="custom">{t('dashboard.ranges.custom')}</SelectItem>
+            </SelectContent>
+          </Select>
+          {range === 'custom' && (
+            <>
+              <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9 w-36 text-xs" />
+              <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9 w-36 text-xs" />
+            </>
+          )}
+        </div>
       </div>
 
       {isLoading && <LoadingSkeleton variant="page" />}

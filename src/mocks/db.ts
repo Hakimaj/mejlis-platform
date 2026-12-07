@@ -1,6 +1,8 @@
-import type { Scope } from '@/types';
+import type { Permission, Role, Scope } from '@/types';
+import type { NotificationItem, ApprovalComment, SystemSettings } from '@/types/api';
+import { ROLE_PERMISSIONS } from '@/lib/permissions';
 import type { MockUser } from './seed/users';
-import { cities, subCities, zones } from './seed/geography';
+import { cities, subCities, subCityAliases, zones } from './seed/geography';
 import { institutions } from './seed/institutions';
 import { people } from './seed/people';
 import { positions } from './seed/positions';
@@ -13,6 +15,7 @@ export const db = {
   zones,
   cities,
   subCities,
+  subCityAliases,
   institutions,
   people,
   positions,
@@ -24,6 +27,85 @@ export const db = {
   users,
   auditLogs,
   documents,
+  approvalComments: new Map<string, ApprovalComment[]>(),
+  customNotifications: [] as NotificationItem[],
+  roleRequests: [
+    {
+      id: 'rr-001',
+      userId: 'u-masjid',
+      userName: 'ኢማም ሁሴን ዓሊ',
+      requestedRole: 'ZONE_ADMIN',
+      zoneId: 'z-bahirdar' as string | undefined,
+      status: 'pending',
+      submittedAt: new Date(Date.now() - 86_400_000).toISOString(),
+    },
+  ],
+  rolePermissions: Object.fromEntries(
+    Object.entries(ROLE_PERMISSIONS).map(([r, perms]) => [r, [...perms]]),
+  ) as Record<Role, Permission[]>,
+  settings: {
+    organization: {
+      nameAm: 'የአማራ ክልል እስልምና ጉዳዮች ከፍተኛ ምክር ቤት',
+      nameEn: 'Amhara Region Islamic Affairs Supreme Council',
+      address: 'Bahir Dar, Amhara Region, Ethiopia',
+      phone: '+251 58 220 1234',
+      email: 'info@amhara-islamic.org',
+    },
+    gateways: [
+      {
+        id: 'telebirr',
+        name: 'Telebirr',
+        enabled: true,
+        mode: 'test',
+        maskedKey: 'tb_test_••••••••9a2f',
+        webhookUrl: 'https://api.amhara-islamic.org/webhooks/telebirr',
+      },
+      {
+        id: 'chapa',
+        name: 'Chapa',
+        enabled: true,
+        mode: 'test',
+        maskedKey: 'ch_test_••••••••41bc',
+        webhookUrl: 'https://api.amhara-islamic.org/webhooks/chapa',
+      },
+      {
+        id: 'arifpay',
+        name: 'Arifpay',
+        enabled: true,
+        mode: 'test',
+        maskedKey: 'ap_test_••••••••7e11',
+        webhookUrl: 'https://api.amhara-islamic.org/webhooks/arifpay',
+      },
+      {
+        id: 'santimpay',
+        name: 'SantimPay',
+        enabled: false,
+        mode: 'test',
+        maskedKey: 'sp_test_••••••••00d4',
+        webhookUrl: 'https://api.amhara-islamic.org/webhooks/santimpay',
+      },
+    ],
+    templates: {
+      smsAm: 'ውድ {donor_name}፣ ለ«{campaign}» የለገሱት {amount} በሰላም ደርሷል። እናመሰግናለን!',
+      smsEn: 'Dear {donor_name}, your donation of {amount} to {campaign} was received. JazakAllahu Khayran!',
+      emailAm: 'ውድ {donor_name}፣ ለ{campaign} ያደረጉት {amount} ልገሳ ተመዝግቧል።',
+      emailEn: 'Dear {donor_name}, thank you for donating {amount} to {campaign}.',
+    },
+    fundRules: {
+      expenseApprovalThreshold: 10000,
+      receiptRequiredThreshold: 10000,
+      zakatEligibleCategories: ['food', 'transport', 'labor'],
+    },
+    security: {
+      sessionTimeoutMinutes: 20,
+      require2faRoles: ['SUPER_ADMIN', 'FINANCE_OFFICER'],
+      minPasswordLength: 8,
+    },
+    backup: {
+      lastBackupAt: new Date(Date.now() - 6 * 3_600_000).toISOString(),
+      status: 'healthy',
+    },
+  } as SystemSettings,
 };
 
 export function findUserById(id: string): MockUser | undefined {
@@ -118,9 +200,17 @@ export function appendAudit(entry: {
   });
 }
 
-export function scopeLabel(user: MockUser) {
+export function scopeLabel(user: MockUser, zoneFilter?: string | null) {
   const scope = scopeOf(user);
   if (scope.kind === 'region') {
+    if (user.role === 'SUPER_ADMIN' && zoneFilter) {
+      const zone = db.zones.find((item) => item.id === zoneFilter);
+      return {
+        kind: 'zone' as const,
+        labelAm: zone?.nameAm ?? 'ዞን',
+        labelEn: zone?.nameEn ?? 'Zone',
+      };
+    }
     return { kind: 'region' as const, labelAm: 'አማራ ክልል', labelEn: 'Amhara Region' };
   }
   if (scope.kind === 'zone') {

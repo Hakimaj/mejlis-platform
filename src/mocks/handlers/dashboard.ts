@@ -25,17 +25,29 @@ export const dashboardHandlers = [
       user.role === 'SUPER_ADMIN' && url.searchParams.get('zoneId') !== 'all'
         ? url.searchParams.get('zoneId')
         : null;
+    const range = url.searchParams.get('range') ?? 'this_month';
+    const dateFrom = url.searchParams.get('dateFrom');
+    const dateTo = url.searchParams.get('dateTo');
 
     const institutions = scopedInstitutions(user, zoneFilter);
     const campaigns = scopedCampaigns(user, zoneFilter);
     const campaignIds = new Set(campaigns.map((campaign) => campaign.id));
     const campaignById = new Map(campaigns.map((campaign) => [campaign.id, campaign]));
     const masjids = institutions.filter((institution) => institution.type === 'masjid');
+
+    const now = new Date();
+    const rangeDays = range === 'this_week' ? 7 : range === 'this_year' ? 365 : 30;
+    const cutoff = dateFrom ? new Date(dateFrom) : new Date(now.getTime() - rangeDays * 86_400_000);
+    const endCutoff = dateTo ? new Date(`${dateTo}T23:59:59`) : now;
+
     const donations = db.donations.filter(
       (donation) => campaignIds.has(donation.campaignId) && donation.status === 'success',
     );
+    const rangedDonations = donations.filter((d) => {
+      const dt = new Date(d.createdAt);
+      return dt >= cutoff && dt <= endCutoff;
+    });
 
-    const now = new Date();
     const currentKey = monthKey(now);
     const fundsThisMonth: DashboardFundBreakdown = {
       zakat: 0,
@@ -43,8 +55,8 @@ export const dashboardHandlers = [
       waqf: 0,
       emergency: 0,
     };
-    donations.forEach((donation) => {
-      if (monthKey(new Date(donation.createdAt)) !== currentKey) return;
+    rangedDonations.forEach((donation) => {
+      if (range === 'this_month' && monthKey(new Date(donation.createdAt)) !== currentKey) return;
       const campaign = campaignById.get(donation.campaignId);
       if (campaign) fundsThisMonth[campaign.fundType] += donation.amount;
     });
@@ -201,9 +213,79 @@ export const dashboardHandlers = [
         id: `overdue-${overdueCampaign.id}`,
         kind: 'campaign_overdue',
         title: overdueCampaign.titleAm,
-        href: '/fundraising/campaigns',
+        href: `/fundraising/campaigns/${overdueCampaign.id}`,
       });
     }
+
+    const lowProgressCamp = campaigns.find(
+      (c) =>
+        c.status === 'active' &&
+        c.goalAmount > 0 &&
+        c.raisedAmount / c.goalAmount < 0.5 &&
+        new Date(c.endDate).getTime() - now.getTime() < 30 * 86_400_000,
+    );
+    if (lowProgressCamp) {
+      needsAttention.push({
+        id: `low-${lowProgressCamp.id}`,
+        kind: 'campaign_low_progress',
+        title: lowProgressCamp.titleAm,
+        href: `/fundraising/campaigns/${lowProgressCamp.id}`,
+      });
+    }
+
+    const pendingDonation = db.donations.find(
+      (d) => campaignIds.has(d.campaignId) && d.status === 'pending',
+    );
+    if (pendingDonation) {
+      needsAttention.push({
+        id: `pend-don-${pendingDonation.id}`,
+        kind: 'pending_verification',
+        title: pendingDonation.txRef,
+        href: '/fundraising/donations?status=pending',
+      });
+    }
+
+    const endedTerm = db.positions.find(
+      (pos) => pos.termEnd && new Date(pos.termEnd) < now && pos.isActive,
+    );
+    if (endedTerm) {
+      const person = db.people.find((p) => p.id === endedTerm.personId);
+      if (person) {
+        needsAttention.push({
+          id: `term-${endedTerm.id}`,
+          kind: 'term_ended',
+          title: person.fullName,
+          href: `/people/${person.id}`,
+        });
+      }
+    }
+
+    const landCounts = new Map<string, number>();
+    institutions.forEach((i) => landCounts.set(i.landStatus, (landCounts.get(i.landStatus) ?? 0) + 1));
+    const institutionsByLandStatus = Array.from(landCounts.entries()).map(([status, count]) => ({
+      status,
+      count,
+    }));
+
+    const campStatusCounts = new Map<string, number>();
+    campaigns.forEach((c) => campStatusCounts.set(c.status, (campStatusCounts.get(c.status) ?? 0) + 1));
+    const campaignsByStatus = Array.from(campStatusCounts.entries()).map(([status, count]) => ({
+      status,
+      count,
+    }));
+
+    const compareZones =
+      user.role === 'SUPER_ADMIN'
+        ? db.zones.map((z) => ({
+            zoneId: z.id,
+            nameAm: z.nameAm,
+            nameEn: z.nameEn,
+            institutions: db.institutions.filter((i) => i.zoneId === z.id).length,
+            raised: db.campaigns
+              .filter((c) => c.zoneId === z.id)
+              .reduce((s, c) => s + c.raisedAmount, 0),
+          }))
+        : undefined;
 
     return HttpResponse.json({
       totalMasjids: masjids.length,
@@ -217,11 +299,14 @@ export const dashboardHandlers = [
       upcomingEvents: upcomingEventsList.length,
       fundsOverTime,
       masjidsByZone,
+      institutionsByLandStatus,
+      campaignsByStatus,
+      compareZones,
       recentDonations,
       pendingApprovalsList: pendingApprovalsList.slice(0, 5),
       upcomingEventsList,
-      needsAttention: needsAttention.slice(0, 6),
-      scope: scopeLabel(user),
+      needsAttention: needsAttention.slice(0, 8),
+      scope: scopeLabel(user, zoneFilter),
     });
   }),
 ];

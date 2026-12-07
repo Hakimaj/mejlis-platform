@@ -1,4 +1,4 @@
-import type { City, SubCity, Zone } from '@/types';
+import type { City, SubCity, SubCityAlias, Zone } from '@/types';
 
 export const zones: Zone[] = [
   { id: 'z-bahirdar', nameAm: 'ባሕር ዳር ከተማ አስተዳደር', nameEn: 'Bahir Dar City Administration' },
@@ -45,6 +45,16 @@ export const subCities: SubCity[] = bahirDarSubCities.map(([nameAm, nameEn], ind
   nameAm,
   nameEn,
 }));
+
+export const subCityAliases: SubCityAlias[] = [
+  { id: 'sca-01', subCityId: 'sc-03', alias: 'ዳ/ሚንለክ' },
+  { id: 'sca-02', subCityId: 'sc-03', alias: 'ዳ/ሚኒሊክ' },
+  { id: 'sca-03', subCityId: 'sc-03', alias: 'ዳ/ምኒሊክ' },
+  { id: 'sca-04', subCityId: 'sc-03', alias: 'ዳግማዊ ሚኒሊክ' },
+  { id: 'sca-05', subCityId: 'sc-01', alias: 'ፋሲል' },
+  { id: 'sca-06', subCityId: 'sc-04', alias: 'ግሽአባይ' },
+  { id: 'sca-07', subCityId: 'sc-06', alias: 'አፄ ቴዎድሮስ' },
+];
 
 export function getZone(zoneId: string) {
   return zones.find((zone) => zone.id === zoneId);

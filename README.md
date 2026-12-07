@@ -1,13 +1,10 @@
 # Majlis Admin — Amhara Region Islamic Affairs Supreme Council
 
-Frontend administration dashboard (organization side) for the council. Built with React 18,
-Vite, TypeScript, Tailwind CSS, shadcn-style Radix components, TanStack Query/Table, React Hook
-Form + Zod, Recharts, i18next, Zustand and MSW.
+Organization-side administration portal for the council. Built with React 18, Vite, TypeScript (strict), Tailwind CSS, Radix/shadcn UI primitives, TanStack Query/Table, React Hook Form + Zod, Recharts, Leaflet/OpenStreetMap, i18next, Zustand, SheetJS (`xlsx`), and MSW.
 
-Amharic is the default language; English is secondary. Dates can be shown in Ethiopian
-(default), Gregorian or Hijri calendars. All persisted/transmitted dates are ISO Gregorian.
+Amharic is the default language (`am`); English (`en`) is secondary. Dates support Ethiopian (default), Gregorian, and Hijri calendars while all stored/transmitted timestamps use ISO Gregorian.
 
-## Run
+## Quick Start
 
 Requirements: Node.js 20+ and npm.
 
@@ -16,93 +13,70 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. `VITE_USE_MOCKS=true` is set in `.env`, so the app starts against
-MSW immediately — no backend is required.
+Open http://localhost:5173. `VITE_USE_MOCKS=true` in `.env` starts the MSW mock backend automatically.  
+To connect the real Node.js + MySQL backend, set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL=https://your-api.example.com/api` (see [`API_CONTRACT.md`](./API_CONTRACT.md)).
 
-Other commands:
+### Verification Commands
 
 ```bash
 npm run typecheck
-npm run test
 npm run lint
+npm run test
 npm run build
-npm run preview
-npm run format
 ```
 
-Environment variables (`.env.example`):
+## Demo Accounts
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_BASE_URL` | REST base URL. Defaults to `/api`. Point this at the future backend to leave mock mode. |
-| `VITE_USE_MOCKS` | `true` starts MSW in development. |
+Password for all demo accounts: `Demo@1234` (2FA demo code: `123456` for `SUPER_ADMIN` and `FINANCE_OFFICER`).
 
-## Demo accounts
+| Role | Email | Scope |
+| --- | --- | --- |
+| `SUPER_ADMIN` | `super@amhara-islamic.org` | Amhara Region (with zone filter) |
+| `ZONE_ADMIN` | `zone@amhara-islamic.org` | Bahir Dar City Administration |
+| `MASJID_ADMIN` | `masjid@amhara-islamic.org` | Single masjid (`inst-m-001`) |
+| `FINANCE_OFFICER` | `finance@amhara-islamic.org` | Region finance & expenses |
+| `ULAMA_COMMITTEE` | `ulama@amhara-islamic.org` | Region Zakat review |
+| `VIEWER` | `viewer@amhara-islamic.org` | Read-only region |
 
-Password for every demo account: `Demo@1234`.
-
-| Role | Email |
-| --- | --- |
-| Regional administrator (`SUPER_ADMIN`) | `super@amhara-islamic.org` |
-| Zone administrator (`ZONE_ADMIN`, Bahir Dar) | `zone@amhara-islamic.org` |
-| Masjid administrator (`MASJID_ADMIN`) | `masjid@amhara-islamic.org` |
-| Finance officer (`FINANCE_OFFICER`) | `finance@amhara-islamic.org` |
-| Ulama committee (`ULAMA_COMMITTEE`) | `ulama@amhara-islamic.org` |
-| Viewer (`VIEWER`) | `viewer@amhara-islamic.org` |
-
-`SUPER_ADMIN` and `FINANCE_OFFICER` are routed through a mock 2FA step. The demo code is
-`123456`. In development, the login page shows a quick-login panel for each role and there is a
-"Switch role" tool in the user menu; both bypass 2FA for testing.
-
-## Architecture
+## Architecture & Folder Map
 
 ```
 src/
-  api/          typed fetch client + REST endpoint functions (no fetching in components)
-  components/   ui/ (Radix primitives), common/ (shared app components), layout/
-  features/     auth, dashboard, registry, placeholders, errors
-  hooks/        TanStack Query hooks, permissions, debounce, session timeout
-  lib/          calendar conversion, permissions matrix, money, phone, export, i18n
+  api/          Typed REST client (client.ts) + endpoint modules
+  components/
+    ui/         Radix/shadcn UI primitives
+    common/     DataTable, DateText, MoneyText, PhoneText, MapPicker, InstitutionMapView, FileUploader
+    layout/     AppShell, Sidebar, Topbar, CommandPalette, NotificationsMenu, OnboardingTour
+  features/
+    auth/       Login, 2FA, Forgot/Reset Password
+    dashboard/  Scoped KPIs, Zakat-separated charts, date ranges, data-quality alerts
+    registry/   Configurable 7-type Registry Engine, Map View, Excel Import Wizard
+    people/     People directory, Positions manager, Org Chart
+    campaigns/  Campaigns list, 6-step form, workflow detail
+    donations/  Per-fund totals, detail drawer, printable receipt, offline entry, CSV reconciliation
+    expenses/   Funds overview, threshold receipts, Zakat category warning
+    events/     Calendar/table view, fast check-in mode, registrations
+    approvals/  Unified inbox + Ulama Zakat Eligibility Review
+    reports/    7 printable/exportable reports
+    users/      Users table, invite flow, Roles & Permissions matrix
+    audit/      Filterable audit log with JSON diff
+    settings/   Org profile, gateways, templates, fund rules, security, Lookups Admin, My Profile
+  hooks/        TanStack Query hooks, mutations, permissions, session timeout
+  lib/          amharic.ts, calendar.ts, completeness.ts, export.ts, i18n.ts, money.ts, permissions.ts, phone.ts
   locales/      am.json (default), en.json
-  mocks/        MSW handlers, scoped in-memory database, realistic Amharic seed data
-  routes/       data router, auth guard, permission boundaries
-  stores/       Zustand auth + UI preference stores
-  types/        frontend mirror of the future MySQL schema
+  mocks/        MSW handlers & Amharic seed data
+  routes/       Lazy React Router v6 data router + ProtectedRoute + PermissionBoundary
+  stores/       Zustand auth & UI preference stores
+  types/        Domain & API TypeScript definitions
 ```
 
-- **Swapping to the real backend** only changes `VITE_API_BASE_URL` (and turning off mocks).
-  Every screen uses the typed `src/api/*` functions via TanStack Query hooks.
-- **Scope** is enforced by the mock API from the session: `SUPER_ADMIN` sees the region,
-  `ZONE_ADMIN` their zone, `MASJID_ADMIN` their masjid. A super-admin zone filter in the sidebar
-  narrows registry and dashboard results.
-- **Privacy**: contact numbers are masked until revealed by permitted roles. The mock audit log
-  records every reveal.
-- **Money**: formatted as `ETB 125,000.00` with tabular numerals. Zakat is always displayed
-  separately in its own fund rows/chart series and is never added into mixed totals.
-- **Dates**: `formatDate(date, calendar, locale)` converts Ethiopian/Gregorian/Hijri. The chosen
-  calendar is persisted in the user menu and used by every `DateText`.
+## Adding a New Institution Type
 
-Mock data includes 34 Bahir Dar masjids across the ten sub-cities, 9 zone executives, 41 Ulama
-members, institutions in other zones, campaigns, donations, expenses, events, documents,
-users, and intentionally imperfect records (missing area, duplicate name) for data-quality views.
+1. Add the type union to `InstitutionType` in `src/types/index.ts`.
+2. Add its config entry (slug, `navKey`, `singularKey`, icon, `supportsParent`, `specificSection`) to `REGISTRY_CONFIGS` and `REGISTRY_BY_TYPE` in `src/features/registry/registryConfig.ts`.
+3. Add its navigation item in `src/components/layout/nav.ts` and Amharic/English labels in `src/locales/{am,en}.json`.
 
-## Phase 1 scope
+## i18n Guide
 
-Included: design tokens and light/dark themes, complete responsive shell, authentication with
-2FA/refresh/inactivity handling, role permissions and scopes, Amharic/English i18n, three-calendar
-support, MSW API foundation, dashboard home, command palette, notifications, and a fully reusable
-URL-synced DataTable demonstrated by a read-only masjid registry.
-
-Deferred to later phases: full CRUD/approval workflows for all registry entities, people
-management, campaigns/donations/expense screens, events and registrations, reports, users/roles,
-audit log and settings pages. Their navigation destinations intentionally show designed Phase 2
-placeholders.
-
-## Assumptions
-
-- The future backend enforces security. The frontend permission checks mirror it only.
-- The Ethiopian conversion uses JDN arithmetic; Ethiopian dates are stored and exchanged as
-  Gregorian ISO strings.
-- Hijri formatting uses the browser's `islamic-umalqura` calendar via `Intl`.
-- Leaflet/react-leaflet and the upload component are included as foundation for later map and
-  document screens; no map page exists in Phase 1.
+- Never hard-code user-facing strings in components; use `useTranslation()` (`t('key')`).
+- Add every new key to both `src/locales/am.json` and `src/locales/en.json`.

@@ -16,16 +16,26 @@ const lazyPage =
   async () => ({ Component: (await loader()).default });
 
 const dashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'));
-const masjidsPage = lazyPage(() => import('@/features/registry/MasjidsPage'));
-const placeholderPage = lazyPage(() => import('@/features/placeholders/PlaceholderPage'));
-
-function placeholderRoute(path: string, titleKey: string, groupKey: string) {
-  return {
-    path,
-    lazy: placeholderPage,
-    handle: { titleKey, groupKey },
-  };
-}
+const registryListPage = lazyPage(() => import('@/features/registry/RegistryListPage'));
+const registryFormPage = lazyPage(() => import('@/features/registry/RegistryFormPage'));
+const registryDetailPage = lazyPage(() => import('@/features/registry/RegistryDetailPage'));
+const peopleListPage = lazyPage(() => import('@/features/people/PeopleListPage'));
+const personDetailPage = lazyPage(() => import('@/features/people/PersonDetailPage'));
+const settingsPage = lazyPage(() => import('@/features/settings/SettingsPage'));
+const profilePage = lazyPage(() => import('@/features/settings/ProfilePage'));
+const reportsPage = lazyPage(() => import('@/features/reports/ReportsPage'));
+const usersPage = lazyPage(() => import('@/features/users/UsersPage'));
+const auditLogPage = lazyPage(() => import('@/features/audit/AuditLogPage'));
+const campaignsListPage = lazyPage(() => import('@/features/campaigns/CampaignsListPage'));
+const campaignFormPage = lazyPage(() => import('@/features/campaigns/CampaignFormPage'));
+const campaignDetailPage = lazyPage(() => import('@/features/campaigns/CampaignDetailPage'));
+const donationsListPage = lazyPage(() => import('@/features/donations/DonationsListPage'));
+const reconciliationPage = lazyPage(() => import('@/features/donations/ReconciliationPage'));
+const expensesPage = lazyPage(() => import('@/features/expenses/ExpensesPage'));
+const eventsListPage = lazyPage(() => import('@/features/events/EventsListPage'));
+const eventDetailPage = lazyPage(() => import('@/features/events/EventDetailPage'));
+const registrationsPage = lazyPage(() => import('@/features/events/RegistrationsPage'));
+const approvalsPage = lazyPage(() => import('@/features/approvals/ApprovalsPage'));
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -50,85 +60,236 @@ export const router = createBrowserRouter([
         element: <PermissionBoundary permission="institution.view" />,
         children: [
           {
-            path: 'registry/masjids',
-            lazy: masjidsPage,
-            handle: { titleKey: 'nav.items.masjids', groupKey: 'nav.groups.registry' },
+            path: 'registry/:type',
+            lazy: registryListPage,
+            handle: { titleKey: 'nav.groups.registry', groupKey: 'nav.groups.registry' },
           },
-          placeholderRoute('registry/madrasas', 'nav.items.madrasas', 'nav.groups.registry'),
-          placeholderRoute('registry/harimas', 'nav.items.harimas', 'nav.groups.registry'),
-          placeholderRoute('registry/iddirs', 'nav.items.iddirs', 'nav.groups.registry'),
-          placeholderRoute('registry/schools', 'nav.items.schools', 'nav.groups.registry'),
-          placeholderRoute('registry/charities', 'nav.items.charities', 'nav.groups.registry'),
-          placeholderRoute(
-            'registry/income-properties',
-            'nav.items.incomeProperties',
-            'nav.groups.registry',
-          ),
+          {
+            element: <PermissionBoundary permission="institution.create" />,
+            children: [
+              {
+                path: 'registry/:type/new',
+                lazy: registryFormPage,
+                handle: { titleKey: 'registry.form.createShort', groupKey: 'nav.groups.registry' },
+              },
+            ],
+          },
+          {
+            path: 'registry/:type/:id',
+            lazy: registryDetailPage,
+            handle: { titleKey: 'nav.groups.registry', groupKey: 'nav.groups.registry' },
+          },
+          {
+            element: <PermissionBoundary permission="institution.edit" />,
+            children: [
+              {
+                path: 'registry/:type/:id/edit',
+                lazy: registryFormPage,
+                handle: { titleKey: 'registry.form.editTitle', groupKey: 'nav.groups.registry' },
+              },
+            ],
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="person.view" />,
         children: [
-          placeholderRoute('people/all', 'nav.items.peopleAll', 'nav.groups.people'),
-          placeholderRoute('people/zone-executives', 'nav.items.zoneExecutives', 'nav.groups.people'),
-          placeholderRoute('people/ulama', 'nav.items.ulamaCouncil', 'nav.groups.people'),
-          placeholderRoute('people/youth-women', 'nav.items.youthWomen', 'nav.groups.people'),
-          placeholderRoute('people/scholars', 'nav.items.scholars', 'nav.groups.people'),
-          placeholderRoute('people/sharia-judges', 'nav.items.shariaCourt', 'nav.groups.people'),
+          {
+            path: 'people',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.peopleAll', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/all',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.peopleAll', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/zone-executives',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.zoneExecutives', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/ulama',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.ulamaCouncil', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/ulama-council',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.ulamaCouncil', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/youth-women',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.youthWomen', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/scholars',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.scholars', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/sharia-judges',
+            lazy: peopleListPage,
+            handle: { titleKey: 'nav.items.shariaCourt', groupKey: 'nav.groups.people' },
+          },
+          {
+            path: 'people/:id',
+            lazy: personDetailPage,
+            handle: { titleKey: 'nav.items.peopleAll', groupKey: 'nav.groups.people' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="campaign.view" />,
         children: [
-          placeholderRoute('fundraising/campaigns', 'nav.items.campaigns', 'nav.groups.fundraising'),
+          {
+            path: 'fundraising/campaigns',
+            lazy: campaignsListPage,
+            handle: { titleKey: 'nav.items.campaigns', groupKey: 'nav.groups.fundraising' },
+          },
+          {
+            path: 'campaigns',
+            lazy: campaignsListPage,
+            handle: { titleKey: 'nav.items.campaigns', groupKey: 'nav.groups.fundraising' },
+          },
+          {
+            element: <PermissionBoundary permission="campaign.create" />,
+            children: [
+              {
+                path: 'fundraising/campaigns/new',
+                lazy: campaignFormPage,
+                handle: { titleKey: 'campaigns.form.createTitle', groupKey: 'nav.groups.fundraising' },
+              },
+              {
+                path: 'fundraising/campaigns/:id/edit',
+                lazy: campaignFormPage,
+                handle: { titleKey: 'campaigns.form.editTitle', groupKey: 'nav.groups.fundraising' },
+              },
+            ],
+          },
+          {
+            path: 'fundraising/campaigns/:id',
+            lazy: campaignDetailPage,
+            handle: { titleKey: 'nav.items.campaigns', groupKey: 'nav.groups.fundraising' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="donation.view" />,
         children: [
-          placeholderRoute('fundraising/donations', 'nav.items.donations', 'nav.groups.fundraising'),
+          {
+            path: 'fundraising/donations',
+            lazy: donationsListPage,
+            handle: { titleKey: 'nav.items.donations', groupKey: 'nav.groups.fundraising' },
+          },
+          {
+            path: 'donations',
+            lazy: donationsListPage,
+            handle: { titleKey: 'nav.items.donations', groupKey: 'nav.groups.fundraising' },
+          },
+          {
+            path: 'fundraising/donations/reconcile',
+            lazy: reconciliationPage,
+            handle: { titleKey: 'donations.reconcile', groupKey: 'nav.groups.fundraising' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="expense.view" />,
         children: [
-          placeholderRoute('fundraising/expenses', 'nav.items.expenses', 'nav.groups.fundraising'),
+          {
+            path: 'fundraising/expenses',
+            lazy: expensesPage,
+            handle: { titleKey: 'nav.items.expenses', groupKey: 'nav.groups.fundraising' },
+          },
+          {
+            path: 'expenses',
+            lazy: expensesPage,
+            handle: { titleKey: 'nav.items.expenses', groupKey: 'nav.groups.fundraising' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="event.view" />,
         children: [
-          placeholderRoute('events', 'nav.items.events', 'nav.groups.events'),
-          placeholderRoute('events/registrations', 'nav.items.registrations', 'nav.groups.events'),
+          {
+            path: 'events',
+            lazy: eventsListPage,
+            handle: { titleKey: 'nav.items.events', groupKey: 'nav.groups.events' },
+          },
+          {
+            path: 'events/registrations',
+            lazy: registrationsPage,
+            handle: { titleKey: 'nav.items.registrations', groupKey: 'nav.groups.events' },
+          },
+          {
+            path: 'events/:id',
+            lazy: eventDetailPage,
+            handle: { titleKey: 'nav.items.events', groupKey: 'nav.groups.events' },
+          },
         ],
       },
       {
         element: <PermissionBoundary anyOf={['approval.view', 'campaign.approve_zakat']} />,
         children: [
-          placeholderRoute('workflow/approvals', 'nav.items.approvals', 'nav.groups.workflow'),
+          {
+            path: 'workflow/approvals',
+            lazy: approvalsPage,
+            handle: { titleKey: 'nav.items.approvals', groupKey: 'nav.groups.workflow' },
+          },
+          {
+            path: 'approvals',
+            lazy: approvalsPage,
+            handle: { titleKey: 'nav.items.approvals', groupKey: 'nav.groups.workflow' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="report.view" />,
-        children: [placeholderRoute('reports', 'nav.items.reports', 'nav.groups.insights')],
+        children: [
+          {
+            path: 'reports',
+            lazy: reportsPage,
+            handle: { titleKey: 'nav.items.reports', groupKey: 'nav.groups.insights' },
+          },
+        ],
       },
       {
         element: <PermissionBoundary permission="user.manage" />,
         children: [
-          placeholderRoute('admin/users', 'nav.items.users', 'nav.groups.administration'),
+          {
+            path: 'admin/users',
+            lazy: usersPage,
+            handle: { titleKey: 'nav.items.users', groupKey: 'nav.groups.administration' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="audit.view" />,
         children: [
-          placeholderRoute('admin/audit', 'nav.items.audit', 'nav.groups.administration'),
+          {
+            path: 'admin/audit',
+            lazy: auditLogPage,
+            handle: { titleKey: 'nav.items.audit', groupKey: 'nav.groups.administration' },
+          },
         ],
       },
       {
         element: <PermissionBoundary permission="settings.manage" />,
         children: [
-          placeholderRoute('admin/settings', 'nav.items.settings', 'nav.groups.administration'),
+          {
+            path: 'admin/settings',
+            lazy: settingsPage,
+            handle: { titleKey: 'nav.items.settings', groupKey: 'nav.groups.administration' },
+          },
         ],
+      },
+      {
+        path: 'profile',
+        lazy: profilePage,
+        handle: { titleKey: 'topbar.profile' },
       },
       {
         path: '403',

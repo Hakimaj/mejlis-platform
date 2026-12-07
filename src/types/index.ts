@@ -55,6 +55,12 @@ export interface SubCity {
   nameEn: string;
 }
 
+export interface SubCityAlias {
+  id: string;
+  subCityId: string;
+  alias: string;
+}
+
 export type InstitutionType =
   | 'masjid'
   | 'madrasa'
@@ -165,6 +171,30 @@ export type CampaignStatus =
   | 'completed'
   | 'rejected';
 export type ZakatEligibility = 'not_applicable' | 'pending_review' | 'approved' | 'rejected';
+export type ZakatCategory =
+  | 'fuqara'
+  | 'masakin'
+  | 'amilin'
+  | 'muallaf'
+  | 'riqab'
+  | 'gharimin'
+  | 'fi_sabilillah'
+  | 'ibn_sabil';
+
+export interface CampaignBudgetItem {
+  id: string;
+  item: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface CampaignUpdate {
+  id: string;
+  title: string;
+  content: string;
+  imageUrl?: string;
+  createdAt: string;
+}
 
 export interface Campaign {
   id: string;
@@ -181,7 +211,17 @@ export interface Campaign {
   zoneId?: string;
   status: CampaignStatus;
   zakatEligible: ZakatEligibility;
+  zakatCategory?: ZakatCategory;
+  zakatChecklist?: Record<string, boolean>;
+  zakatReviewNote?: string;
   coverImage?: string;
+  suggestedAmounts?: number[];
+  allowRecurring?: boolean;
+  beneficiaryDescription?: string;
+  location?: string;
+  budgetItems?: CampaignBudgetItem[];
+  updates?: CampaignUpdate[];
+  documents?: Array<{ id: string; fileName: string; kind: string; url: string }>;
 }
 
 export type Gateway = 'telebirr' | 'chapa' | 'arifpay' | 'santimpay' | 'cash' | 'bank';
@@ -199,7 +239,18 @@ export interface Donation {
   donorPhone?: string;
   isAnonymous: boolean;
   createdAt: string;
+  receiptNumber?: string;
+  depositSlipUrl?: string;
+  timeline?: Array<{ step: string; at: string }>;
 }
+
+export type ExpenseCategory =
+  | 'construction_materials'
+  | 'labor'
+  | 'food'
+  | 'transport'
+  | 'administrative'
+  | 'other';
 
 export interface Expense {
   id: string;
@@ -209,6 +260,8 @@ export interface Expense {
   category: string;
   receiptUrl?: string;
   approvedBy?: string;
+  approvalStatus?: ApprovalStatus;
+  isReportPublished?: boolean;
   date: string;
 }
 
@@ -222,9 +275,18 @@ export interface Event {
   type: string;
   startDateTime: string;
   endDateTime: string;
+  timezone?: string;
+  isRecurring?: boolean;
   location: string;
+  lat?: number;
+  lng?: number;
   isPaid: boolean;
   price?: number;
+  linkedCampaignId?: string;
+  registrationDeadline?: string;
+  coverImage?: string;
+  description?: string;
+  cancelReason?: string;
   capacity?: number;
   registeredCount: number;
   status: EventStatus;
@@ -237,6 +299,8 @@ export interface EventRegistration {
   phone: string;
   paymentStatus: PaymentStatus;
   registeredAt: string;
+  checkedIn?: boolean;
+  checkedInAt?: string;
 }
 
 export interface User {

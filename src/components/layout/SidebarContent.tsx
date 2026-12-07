@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BrandMark } from './BrandMark';
 import { ScopeIndicator } from './ScopeIndicator';
 import { NAV_GROUPS, isNavItemAllowed } from './nav';
+import { useDashboardSummary } from '@/hooks/use-api-queries';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useUiStore } from '@/stores/ui';
 import { Button } from '@/components/ui/button';
@@ -21,8 +22,11 @@ const APP_VERSION = '1.0.0';
 
 export function SidebarContent({ collapsed = false, mobile = false, onNavigate }: SidebarContentProps) {
   const { t } = useTranslation();
-  const { can, canAny } = usePermissions();
+  const { can, canAny, isSuperAdmin } = usePermissions();
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+  const zoneFilter = useUiStore((state) => state.zoneFilter);
+  const { data: summary } = useDashboardSummary(isSuperAdmin ? zoneFilter : undefined);
+  const pendingApprovals = summary?.pendingApprovals ?? 0;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
@@ -88,9 +92,9 @@ export function SidebarContent({ collapsed = false, mobile = false, onNavigate }
                             )}
                             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
-                            {!collapsed && item.key === 'approvals' && (
+                            {!collapsed && item.key === 'approvals' && pendingApprovals > 0 && (
                               <span className="ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
-                                5
+                                {pendingApprovals}
                               </span>
                             )}
                           </>

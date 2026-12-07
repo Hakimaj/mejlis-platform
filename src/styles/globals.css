@@ -165,3 +165,25 @@
   color: hsl(var(--foreground)) !important;
   font-size: 12px;
 }
+
+@media print {
+  aside,
+  header.sticky,
+  footer {
+    display: none !important;
+  }
+  .lg\:pl-\[272px\],
+  .lg\:pl-\[76px\] {
+    padding-left: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
