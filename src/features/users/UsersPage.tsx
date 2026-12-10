@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { KeyRound, LogOut, ShieldCheck, UserPlus } from 'lucide-react';
+import { KeyRound, LogOut, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { Permission, Role } from '@/types';
@@ -112,7 +112,6 @@ export default function UsersPage() {
                     <th className="px-3 py-2 text-left">{t('people.fields.fullName')}</th>
                     <th className="px-3 py-2 text-left">{t('users.role')}</th>
                     <th className="px-3 py-2 text-left">{t('scope.label')}</th>
-                    <th className="px-3 py-2 text-left">2FA</th>
                     <th className="px-3 py-2 text-left">{t('users.lastLogin')}</th>
                     <th className="px-3 py-2 text-left">{t('masjids.columns.status')}</th>
                     <th className="px-3 py-2 text-right">{t('common.actions')}</th>
@@ -130,16 +129,6 @@ export default function UsersPage() {
                       </td>
                       <td className="px-3 py-2">
                         {u.institutionNameAm ?? u.zoneNameAm ?? t('scope.regionValue')}
-                      </td>
-                      <td className="px-3 py-2">
-                        {u.twoFactorEnabled ? (
-                          <Badge variant="success" className="gap-1">
-                            <ShieldCheck className="h-3 w-3" />
-                            2FA
-                          </Badge>
-                        ) : (
-                          '—'
-                        )}
                       </td>
                       <td className="px-3 py-2">
                         {u.lastLoginAt ? <DateText value={u.lastLoginAt} /> : '—'}

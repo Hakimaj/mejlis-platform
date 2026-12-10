@@ -98,7 +98,6 @@ export const db = {
     },
     security: {
       sessionTimeoutMinutes: 20,
-      require2faRoles: ['SUPER_ADMIN', 'FINANCE_OFFICER'],
       minPasswordLength: 8,
     },
     backup: {

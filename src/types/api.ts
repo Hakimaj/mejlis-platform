@@ -40,14 +40,6 @@ export interface Session {
   refreshToken: string;
 }
 
-export interface TwoFactorChallenge {
-  requiresTwoFactor: true;
-  challengeId: string;
-  destination: string;
-}
-
-export type LoginResponse = Session | TwoFactorChallenge;
-
 export interface LoginInput {
   identifier: string;
   password: string;
@@ -515,7 +507,6 @@ export interface ApprovalQueueItem {
 }
 
 export interface UserAdminItem extends User {
-  twoFactorEnabled: boolean;
   zoneNameAm?: string;
   institutionNameAm?: string;
 }
@@ -556,7 +547,6 @@ export interface SystemSettings {
   };
   security: {
     sessionTimeoutMinutes: number;
-    require2faRoles: Role[];
     minPasswordLength: number;
   };
   backup: {

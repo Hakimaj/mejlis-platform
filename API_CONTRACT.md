@@ -6,8 +6,7 @@ All protected endpoints require `Authorization: Bearer <accessToken>` and enforc
 ---
 
 ## 1. Authentication & Profile
-- `POST /auth/login` — `{ identifier, password, rememberMe }` -> `Session | TwoFactorChallenge`
-- `POST /auth/2fa` — `{ challengeId, code }` -> `Session`
+- `POST /auth/login` — `{ identifier, password, rememberMe }` -> `Session`
 - `POST /auth/refresh` — `{ refreshToken }` -> `Session`
 - `POST /auth/logout` -> `204 No Content`
 - `POST /auth/forgot-password` — `{ identifier }` -> `{ sent: boolean }`

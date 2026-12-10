@@ -12,24 +12,15 @@ import {
 
 export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
 
-interface PendingChallenge {
-  challengeId: string;
-  destination: string;
-  rememberMe: boolean;
-}
-
 interface AuthState {
   status: AuthStatus;
   user: User | null;
-  pendingChallenge: PendingChallenge | null;
   initialize: () => Promise<void>;
-  login: (input: LoginInput) => Promise<boolean>;
-  verifyTwoFactor: (code: string) => Promise<void>;
+  login: (input: LoginInput) => Promise<void>;
   devLogin: (role: Role) => Promise<void>;
   logout: () => Promise<void>;
   forceLogout: () => void;
   setUser: (user: User) => void;
-  clearChallenge: () => void;
 }
 
 function applySession(
@@ -39,13 +30,12 @@ function applySession(
 ) {
   setAccessToken(session.accessToken);
   saveRefreshToken(session.refreshToken, rememberMe);
-  set({ user: session.user, status: 'authenticated', pendingChallenge: null });
+  set({ user: session.user, status: 'authenticated' });
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   status: 'idle',
   user: null,
-  pendingChallenge: null,
 
   initialize: async () => {
     if (useAuthStore.getState().status === 'loading') return;
@@ -66,29 +56,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   login: async (input) => {
-    const response = await authApi.login(input);
-    if ('requiresTwoFactor' in response) {
-      set({
-        pendingChallenge: {
-          challengeId: response.challengeId,
-          destination: response.destination,
-          rememberMe: input.rememberMe,
-        },
-      });
-      return true;
-    }
-    applySession(response, input.rememberMe, set);
-    return false;
-  },
-
-  verifyTwoFactor: async (code) => {
-    const challenge = useAuthStore.getState().pendingChallenge;
-    if (!challenge) throw new Error('MISSING_CHALLENGE');
-    const session = await authApi.verifyTwoFactor({
-      challengeId: challenge.challengeId,
-      code,
-    });
-    applySession(session, challenge.rememberMe, set);
+    const session = await authApi.login(input);
+    applySession(session, input.rememberMe, set);
   },
 
   devLogin: async (role) => {
@@ -108,9 +77,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   forceLogout: () => {
     setAccessToken(null);
     clearRefreshToken();
-    set({ status: 'unauthenticated', user: null, pendingChallenge: null });
+    set({ status: 'unauthenticated', user: null });
   },
 
   setUser: (user) => set({ user }),
-  clearChallenge: () => set({ pendingChallenge: null }),
 }));

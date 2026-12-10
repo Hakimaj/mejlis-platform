@@ -32,10 +32,3 @@ export function maskPhone(value: string): string {
   const digits = normalized.slice(4);
   return `+251 ${digits.slice(0, 2)}* *** *${digits.slice(-2)}`;
 }
-
-export function maskEmail(value: string): string {
-  const [local, domain] = value.split('@');
-  if (!domain) return '•••';
-  const visible = local.slice(0, 2);
-  return `${visible}${'*'.repeat(Math.max(local.length - 2, 2))}@${domain}`;
-}

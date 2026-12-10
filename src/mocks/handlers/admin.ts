@@ -23,7 +23,6 @@ export const adminHandlers = [
 
     const items: UserAdminItem[] = db.users.map((u) => ({
       ...toPublicUser(u),
-      twoFactorEnabled: db.settings.security.require2faRoles.includes(u.role),
       zoneNameAm: u.zoneId ? db.zones.find((z) => z.id === u.zoneId)?.nameAm : undefined,
       institutionNameAm: u.institutionId
         ? db.institutions.find((i) => i.id === u.institutionId)?.nameAm

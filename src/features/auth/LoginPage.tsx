@@ -74,16 +74,12 @@ export default function LoginPage() {
   const onSubmit = async (values: FormValues) => {
     setServerError(null);
     try {
-      const needsTwoFactor = await login({
+      await login({
         identifier: values.identifier.trim(),
         password: values.password,
         rememberMe: values.rememberMe,
       });
-      if (needsTwoFactor) {
-        navigate('/verify-2fa', { state: { redirect } });
-      } else {
-        navigate(redirect, { replace: true });
-      }
+      navigate(redirect, { replace: true });
     } catch (error) {
       const code = error instanceof ApiError ? error.code : undefined;
       setServerError(

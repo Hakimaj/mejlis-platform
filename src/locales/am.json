@@ -181,17 +181,6 @@
       "devOnly": "ለገንቢዎች ብቻ",
       "loginFailed": "መግባት አልተቻለም።"
     },
-    "twoFactor": {
-      "title": "የሁለት-ደረጃ ማረጋገጫ",
-      "subtitle": "ወደ {{destination}} የተላከውን 6 አሃዝ ኮድ ያስገቡ።",
-      "codeLabel": "የማረጋገጫ ኮድ",
-      "verify": "አረጋግጥ",
-      "verifying": "በማረጋገጥ ላይ...",
-      "backToLogin": "ወደ መግቢያ ተመለስ",
-      "devCode": "ለሙከራ፡ ኮዱ 123456 ነው።",
-      "invalidCode": "የተሳሳተ ወይም ጊዜው ያለፈበት ኮድ።",
-      "missingChallenge": "የማረጋገጫ ጥያቄ አልተገኘም። እባክዎ እንደገና ይግቡ።"
-    },
     "forgot": {
       "title": "የይለፍ ቃል መርሳት",
       "subtitle": "ኢሜይልዎን ወይም ስልክ ቁጥርዎን ያስገቡ፤ የመቀየሪያ ሊንክ እንልካለን።",

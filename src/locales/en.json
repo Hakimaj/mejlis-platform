@@ -181,17 +181,6 @@
       "devOnly": "Developers only",
       "loginFailed": "Unable to sign in."
     },
-    "twoFactor": {
-      "title": "Two-step verification",
-      "subtitle": "Enter the 6-digit code sent to {{destination}}.",
-      "codeLabel": "Verification code",
-      "verify": "Verify",
-      "verifying": "Verifying...",
-      "backToLogin": "Back to sign in",
-      "devCode": "Demo: the code is 123456.",
-      "invalidCode": "The code is invalid or has expired.",
-      "missingChallenge": "The verification request was not found. Please sign in again."
-    },
     "forgot": {
       "title": "Forgot password",
       "subtitle": "Enter your email or phone number and we will send a reset link.",

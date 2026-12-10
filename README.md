@@ -27,7 +27,7 @@ npm run build
 
 ## Demo Accounts
 
-Password for all demo accounts: `Demo@1234` (2FA demo code: `123456` for `SUPER_ADMIN` and `FINANCE_OFFICER`).
+Password for all demo accounts: `Demo@1234`.
 
 | Role | Email | Scope |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ src/
     common/     DataTable, DateText, MoneyText, PhoneText, MapPicker, InstitutionMapView, FileUploader
     layout/     AppShell, Sidebar, Topbar, CommandPalette, NotificationsMenu, OnboardingTour
   features/
-    auth/       Login, 2FA, Forgot/Reset Password
+    auth/       Login, Forgot/Reset Password
     dashboard/  Scoped KPIs, Zakat-separated charts, date ranges, data-quality alerts
     registry/   Configurable 7-type Registry Engine, Map View, Excel Import Wizard
     people/     People directory, Positions manager, Org Chart

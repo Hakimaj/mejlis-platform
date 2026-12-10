@@ -3,15 +3,13 @@ import type { Session } from '@/types/api';
 import type { Role } from '@/types';
 import { db, appendAudit } from '../db';
 import { DEMO_PASSWORD, toPublicUser, type MockUser } from '../seed/users';
-import { normalizePhone, maskEmail } from '@/lib/phone';
+import { normalizePhone } from '@/lib/phone';
 import {
   badRequest,
   getAuthUser,
   simulateLatency,
   unauthorized,
 } from '../request';
-
-const challenges = new Map<string, { userId: string; rememberMe: boolean }>();
 
 function sessionFor(user: MockUser): Session {
   return {
@@ -57,39 +55,7 @@ export const authHandlers = [
       );
     }
 
-    if (user.role === 'SUPER_ADMIN' || user.role === 'FINANCE_OFFICER') {
-      const challengeId = `2fa-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      challenges.set(challengeId, {
-        userId: user.id,
-        rememberMe: Boolean(body.rememberMe),
-      });
-      return HttpResponse.json({
-        requiresTwoFactor: true,
-        challengeId,
-        destination: maskEmail(user.email),
-      });
-    }
-
     recordLogin(user, 'login');
-    return HttpResponse.json(sessionFor(user));
-  }),
-
-  http.post('/api/auth/2fa', async ({ request }) => {
-    await simulateLatency();
-    const body = (await request.json()) as { challengeId?: string; code?: string };
-    if (!body.challengeId || !body.code) return badRequest('MISSING_CODE');
-    if (body.code !== '123456') {
-      return HttpResponse.json(
-        { message: 'INVALID_CODE', code: 'INVALID_CODE' },
-        { status: 400 },
-      );
-    }
-    const challenge = challenges.get(body.challengeId);
-    if (!challenge) return badRequest('CHALLENGE_EXPIRED');
-    const user = db.users.find((item) => item.id === challenge.userId);
-    if (!user) return unauthorized();
-    challenges.delete(body.challengeId);
-    recordLogin(user, 'login_2fa');
     return HttpResponse.json(sessionFor(user));
   }),
 

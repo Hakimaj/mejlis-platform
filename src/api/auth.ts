@@ -1,11 +1,9 @@
 import { api } from '@/api/client';
 import type { Role, User } from '@/types';
-import type { DevLoginInput, LoginInput, LoginResponse, Session } from '@/types/api';
+import type { DevLoginInput, LoginInput, Session } from '@/types/api';
 
 export const authApi = {
-  login: (input: LoginInput) => api.post<LoginResponse>('/auth/login', input),
-  verifyTwoFactor: (input: { challengeId: string; code: string }) =>
-    api.post<Session>('/auth/2fa', input),
+  login: (input: LoginInput) => api.post<Session>('/auth/login', input),
   refresh: (refreshToken: string) => api.post<Session>('/auth/refresh', { refreshToken }),
   logout: () => api.post<void>('/auth/logout'),
   me: () => api.get<User>('/me'),

@@ -10,7 +10,7 @@
 
 - **Project Purpose:** Organization-side administration portal for the **Amhara Region Islamic Affairs Supreme Council (የአማራ ክልል እስልምና ጉዳዮች ከፍተኛ ምክር ቤት)** in Ethiopia.
 - **All 4 Phases Completed:**
-  - **Phase 1:** Design system, responsive shell, auth + 2FA + idle timeout, permissions & scope, Amharic/English i18n, 3-calendar support, MSW foundation, Dashboard, URL-synced `DataTable`.
+  - **Phase 1:** Design system, responsive shell, auth + idle timeout, permissions & scope, Amharic/English i18n, 3-calendar support, MSW foundation, Dashboard, URL-synced `DataTable`.
   - **Phase 2:** Generic Registry Engine (all 7 institution types), Map View & Picker, People & Positions + Org Chart, Excel Import Wizard, Lookups Admin.
   - **Phase 3:** Campaigns, Donations (per-fund totals, printable receipt with Amharic amount-in-words, offline entry, CSV reconciliation), Expenses, Events & Registrations (calendar + fast check-in), Unified Approvals Inbox + Ulama Zakat Eligibility Review.
   - **Phase 4:** Live Dashboard (date ranges, stacked fund chart, land status & zone comparison charts, extended data-quality alerts), Reports Gallery (7 printable/exportable reports), Users & Roles Matrix, Audit Log with JSON diff, Settings & My Profile, Quality & Polish Pass (offline banner, reduced-motion, keyboard shortcuts, onboarding tour, tests, `README.md`, `API_CONTRACT.md`).
@@ -71,7 +71,7 @@ npm run dev
 - **Live Verification Results (2026-12-07):**
   - `mockServiceWorker.js` registered and activated (`state: "activated"`).
   - Direct navigation to `/login` succeeded (no 404).
-  - Full login (`super@amhara-islamic.org` / `Demo@1234`) + 2FA (`123456`) succeeded and loaded the live Dashboard with zero console errors.
+  - Full login (`super@amhara-islamic.org` / `Demo@1234`) succeeded and loaded the live Dashboard with zero console errors.
 - **Other Limitations & Next Steps:**
   1. **Mock Persistence:** MSW stores mutations in memory; refreshing the browser resets to initial seed data (except `localStorage` preferences, saved table views, and form drafts).
   2. **Backend Integration:** Build the Node.js + MySQL REST API matching [`API_CONTRACT.md`](../API_CONTRACT.md), enforcing all RBAC, scope (`region` / `zone` / `institution`), and file/receipt storage rules server-side, then set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL` in `.env`.

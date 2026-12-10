@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import LoginPage from '@/features/auth/LoginPage';
-import TwoFactorPage from '@/features/auth/TwoFactorPage';
 import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/features/auth/ResetPasswordPage';
 import { ForbiddenPage } from '@/features/errors/ForbiddenPage';
@@ -39,7 +38,6 @@ const approvalsPage = lazyPage(() => import('@/features/approvals/ApprovalsPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
-  { path: '/verify-2fa', element: <TwoFactorPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {
