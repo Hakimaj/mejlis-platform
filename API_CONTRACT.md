@@ -68,3 +68,37 @@ All protected endpoints require `Authorization: Bearer <accessToken>` and enforc
 - `GET /admin/roles`, `PATCH /admin/roles/:role`
 - `GET /admin/audit?userId=&action=&entityType=&dateFrom=&dateTo=`
 - `GET /admin/settings`, `PATCH /admin/settings`
+
+## 8. Public Membership
+
+- `POST /public/membership/register` — `{ fullNameAm, fullNameEn?, phone, institutionId, categoryId?, consent, website? }` -> `{ reference, status }`
+- `POST /public/membership/lookup` — `{ memberNo, phone, website? }` -> `{ member: { maskedName, homeMasjid, categoryId, status }, schedules: [...] }`
+- `POST /public/membership/pay` — `{ memberNos[], scheduleIds[], method, payerPhone, amounts? }` -> `{ txRef, checkoutUrl }`
+- `GET /public/membership/history?memberNo=&phone=` -> `MembershipPayment[]`
+
+Lookup mismatches return a generic `NOT_FOUND` response. Five failures per lookup key lock the key for 15 minutes and return `LOOKUP_LOCKED`. Member names are masked in public lookup responses and private member/phone fields are not exposed.
+
+## 9. Public Payment Contract
+
+Membership and campaign checkout use the existing mock payment contract:
+
+- Create: `POST /public/donations` or `POST /public/membership/pay` -> `{ donationId?, txRef, checkoutUrl, expiresAt? }`
+- Status: `GET /public/donations/:txRef/status` -> `{ status, amount, fundType, campaignTitle?, receiptNo? }`
+- Receipt: `GET /public/receipts?txRef=&phone=` -> printable receipt data
+- Mock outcome: `POST /public/donations/:txRef/outcome` -> `{ status, idempotent }`
+
+Outcomes are `success`, `failed`, `cancelled`, or `expired`. Success must be idempotent and must increase campaign/membership totals only once. The frontend never trusts result-page URL parameters as outcome.
+
+## 10. Membership Allocation
+
+Each schedule has configurable `masjidPct`, `zonePct`, and `regionPct`, which must sum to 100. The mock uses integer-cent allocation with the remainder assigned to the masjid. Public payments create membership-fund Donation rows and a `MembershipPayment` allocation snapshot. Offline payments and settlement remain administrative operations.
+
+## 11. Backend Hardening Recommendations
+
+- Verify payment gateway webhook signatures and replay protection.
+- Store secrets and gateway keys only on the backend.
+- Apply rate limits, bot/CAPTCHA protection and lookup lockout server-side.
+- Validate phone, amount, schedule scope and category server-side.
+- Enforce transactional, idempotent payment outcomes and receipt uniqueness.
+- Do not cache `/pay/*`, `/api/public/donations/*`, `/api/public/membership/*` or `/api/public/receipts`.
+- Use server-side rendering or previews for stable social-link metadata.

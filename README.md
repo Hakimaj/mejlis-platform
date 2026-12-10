@@ -2,6 +2,14 @@
 
 Organization-side administration portal for the council. Built with React 18, Vite, TypeScript (strict), Tailwind CSS, Radix/shadcn UI primitives, TanStack Query/Table, React Hook Form + Zod, Recharts, Leaflet/OpenStreetMap, i18next, Zustand, SheetJS (`xlsx`), and MSW.
 
+## Public membership and final platform features
+
+The public portal includes membership lookup and registration, fee schedules, mock membership checkout, Zakat and campaign giving, directory, announcements, and printable receipts. Admin membership management includes schedules, members, payments and a settlement-oriented report surface.
+
+The production build is installable as a PWA with offline caching for public directory and announcement content. Payment and payment-status routes are explicitly excluded from cached navigation/API behavior.
+
+Public route SEO metadata is rendered with `react-helmet-async`. Rich text should use the shared `SanitizedRichText` component, backed by DOMPurify. Payment pages must remain server-authoritative and must never trust URL outcome parameters.
+
 Amharic is the default language (`am`); English (`en`) is secondary. Dates support Ethiopian (default), Gregorian, and Hijri calendars while all stored/transmitted timestamps use ISO Gregorian.
 
 ## Quick Start

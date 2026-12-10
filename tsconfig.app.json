@@ -25,6 +25,20 @@
     /* Paths */
     "baseUrl": ".",
     "paths": {
+      "@/api/*": ["./src/admin/api/*"],
+      "@/components/common/*": ["./src/shared/components/common/*"],
+      "@/components/layout/*": ["./src/admin/layout/*"],
+      "@/components/ui/*": ["./src/shared/components/ui/*"],
+      "@/features/*": ["./src/admin/features/*"],
+      "@/hooks/*": ["./src/admin/hooks/*"],
+      "@/lib": ["./src/shared/lib"],
+      "@/lib/*": ["./src/shared/lib/*"],
+      "@/locales/*": ["./src/shared/locales/*"],
+      "@/mocks/*": ["./src/shared/mocks/*"],
+      "@/routes/*": ["./src/admin/routes/*"],
+      "@/stores/*": ["./src/shared/stores/*"],
+      "@/types": ["./src/shared/types/index.ts"],
+      "@/types/*": ["./src/shared/types/*"],
       "@/*": ["./src/*"]
     }
   },

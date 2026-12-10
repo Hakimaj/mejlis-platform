@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc></url>
+  <url><loc>/announcements</loc></url>
+  <url><loc>/give</loc></url>
+  <url><loc>/campaigns</loc></url>
+  <url><loc>/zakat</loc></url>
+  <url><loc>/membership</loc></url>
+  <url><loc>/directory/masjids</loc></url>
+  <url><loc>/directory/madrasas</loc></url>
+  <url><loc>/directory/schools</loc></url>
+  <url><loc>/directory/charities</loc></url>
+  <url><loc>/about</loc></url>
+  <url><loc>/contact</loc></url>
+  <url><loc>/faq</loc></url>
+  <url><loc>/privacy</loc></url>
+  <url><loc>/terms</loc></url>
+</urlset>

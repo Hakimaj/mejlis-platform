@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@/styles/globals.css';
 import '@/lib/i18n';
 import App from './App';
+import { HelmetProvider } from 'react-helmet-async';
 
 async function bootstrap() {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
@@ -16,7 +17,9 @@ async function bootstrap() {
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <HelmetProvider>
+        <App />
+      </HelmetProvider>
     </StrictMode>,
   );
 }
