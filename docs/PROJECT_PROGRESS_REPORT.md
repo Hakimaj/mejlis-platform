@@ -58,16 +58,20 @@ npm run dev
 
 ---
 
-## E. Deployment Readiness & Known Limitations
+## E. Production Deployment (Vercel) & Known Limitations
 
-- **Vercel Configuration Ready:** Created `vercel.json` (`framework: "vite"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`, and SPA rewrites excluding `/mockServiceWorker.js`, `/assets/`, `/favicon.svg`, `/icons.svg`).
-- **Deployment Blocker:** Live deployment to Vercel could not be executed from this session because:
-  1. No browser automation tool is available in this session to access the connected browser.
-  2. Vercel CLI is not installed globally and no local Vercel authentication session exists (`%APPDATA%\com.vercel.cli` and `%USERPROFILE%\.vercel` are absent).
-  3. Phase 2–4 changes and `vercel.json` have not yet been committed/pushed to `https://github.com/Hakimaj/mejlis-platform.git`.
-- **Required Vercel Environment Variables (for MSW demo mode):**
-  - `VITE_API_BASE_URL=/api`
-  - `VITE_USE_MOCKS=true`
+- **Live Production URL:** `https://mejlis-platform.vercel.app` (Deployment: `https://mejlis-platform-eto9y85dg-adbulhakims-projects.vercel.app`)
+- **GitHub Repository:** `https://github.com/Hakimaj/mejlis-platform` (`main` @ `cbd35ea`)
+- **Vercel Configuration (`vercel.json`):**
+  - `framework`: `"vite"`
+  - `buildCommand`: `"npm run build"`
+  - `outputDirectory`: `"dist"`
+  - `rewrites`: SPA fallback to `/index.html` excluding `/mockServiceWorker.js`, `/assets/`, `/favicon.svg`, and `/icons.svg`
+  - Environment Variables: `VITE_API_BASE_URL=/api`, `VITE_USE_MOCKS=true`
+- **Live Verification Results (2026-12-07):**
+  - `mockServiceWorker.js` registered and activated (`state: "activated"`).
+  - Direct navigation to `/login` succeeded (no 404).
+  - Full login (`super@amhara-islamic.org` / `Demo@1234`) + 2FA (`123456`) succeeded and loaded the live Dashboard with zero console errors.
 - **Other Limitations & Next Steps:**
   1. **Mock Persistence:** MSW stores mutations in memory; refreshing the browser resets to initial seed data (except `localStorage` preferences, saved table views, and form drafts).
   2. **Backend Integration:** Build the Node.js + MySQL REST API matching [`API_CONTRACT.md`](../API_CONTRACT.md), enforcing all RBAC, scope (`region` / `zone` / `institution`), and file/receipt storage rules server-side, then set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL` in `.env`.
