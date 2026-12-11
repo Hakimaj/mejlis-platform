@@ -8,6 +8,8 @@ import type {
   Gateway,
   ZakatEligibility,
 } from '@/types';
+import { pickMedia } from '@/shared/media/catalog';
+import type { MediaTag } from '@/shared/media/catalog';
 
 const NOW = new Date();
 
@@ -263,24 +265,44 @@ const campaignSeeds: CampaignSeed[] = [
   },
 ];
 
-export const campaigns: Campaign[] = campaignSeeds.map((seed, index) => ({
-  id: `camp-${String(index + 1).padStart(2, '0')}`,
-  slug: seed.slug,
-  featured: seed.featured,
-  titleAm: seed.titleAm,
-  titleEn: seed.titleEn,
-  description: seed.description,
-  category: seed.category,
-  fundType: seed.fundType,
-  goalAmount: seed.goalAmount,
-  raisedAmount: seed.raisedAmount,
-  startDate: isoAtDayOffset(seed.startOffset),
-  endDate: isoAtDayOffset(seed.endOffset),
-  institutionId: seed.institutionId,
-  zoneId: seed.zoneId,
-  status: seed.status,
-  zakatEligible: seed.zakatEligible,
-}));
+export function campaignMediaTags(seed: CampaignSeed): MediaTag[] {
+  if (seed.category === 'building') {
+    const masjidProject = seed.titleAm.includes('መስጊድ') || seed.titleEn?.toLowerCase().includes('masjid');
+    return masjidProject ? ['mosque-construction'] : ['construction', 'education', 'classroom'];
+  }
+  if (seed.category === 'feeding') {
+    return seed.titleAm.includes('ረመዳን') || seed.titleEn?.toLowerCase().includes('ramadan')
+      ? ['iftar', 'food-distribution']
+      : ['food-distribution'];
+  }
+  if (seed.category === 'zakat') return ['zakat', 'giving', 'food-distribution'];
+  if (seed.category === 'education') return ['education', 'madrasa-class', 'quran-study', 'classroom'];
+  if (seed.category === 'emergency') return ['emergency', 'relief'];
+  return ['giving'];
+}
+
+export const campaigns: Campaign[] = campaignSeeds.map((seed, index) => {
+  const id = `camp-${String(index + 1).padStart(2, '0')}`;
+  return {
+    id,
+    slug: seed.slug,
+    featured: seed.featured,
+    titleAm: seed.titleAm,
+    titleEn: seed.titleEn,
+    description: seed.description,
+    category: seed.category,
+    fundType: seed.fundType,
+    goalAmount: seed.goalAmount,
+    raisedAmount: seed.raisedAmount,
+    startDate: isoAtDayOffset(seed.startOffset),
+    endDate: isoAtDayOffset(seed.endOffset),
+    institutionId: seed.institutionId,
+    zoneId: seed.zoneId,
+    status: seed.status,
+    zakatEligible: seed.zakatEligible,
+    coverImage: pickMedia(campaignMediaTags(seed), id)?.id,
+  };
+});
 
 const DONOR_NAMES = [
   'አቶ መሐመድ አሊ',

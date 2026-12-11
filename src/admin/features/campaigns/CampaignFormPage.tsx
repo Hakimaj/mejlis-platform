@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SimpleRichEditor } from './SimpleRichEditor';
+import { fileAsDataUrl } from '@/shared/media/file';
 
 const CATEGORIES: CampaignCategory[] = [
   'building',
@@ -227,7 +228,16 @@ export default function CampaignFormPage() {
               <FileUploader
                 accept=".jpg,.jpeg,.png"
                 onChange={(f) => {
-                  if (f) form.setValue('coverImage', `/mock/covers/${f.name}`);
+                  if (!f) {
+                    form.setValue('coverImage', '');
+                    return;
+                  }
+                  void fileAsDataUrl(f)
+                      .then((dataUrl) => form.setValue('coverImage', dataUrl))
+                      .catch((error: unknown) => {
+                        console.error('Could not read campaign cover image.', error);
+                        toast.error(t('upload.readFailed'));
+                      });
                 }}
               />
             </div>

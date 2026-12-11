@@ -21,6 +21,7 @@ export default defineConfig({
       navigateFallback:'/index.html',
       navigateFallbackDenylist:[/^\/pay\//,/^\/api\/public\/(donations|membership|receipts)/],
       runtimeCaching:[
+        {urlPattern:/^https:\/\/(?:upload\.wikimedia\.org|images\.unsplash\.com|images\.pexels\.com)\//i,handler:'StaleWhileRevalidate',options:{cacheName:'public-media',expiration:{maxEntries:100,maxAgeSeconds:30*24*60*60},cacheableResponse:{statuses:[0,200]}}},
         {urlPattern:/^https:\/\/.*tile\.openstreetmap\.org\/.*/i,handler:'CacheFirst',options:{cacheName:'public-map-tiles',expiration:{maxEntries:200,maxAgeSeconds:7*24*60*60}}},
         {urlPattern:/\/api\/public\/(announcements|institutions)/,handler:'StaleWhileRevalidate',options:{cacheName:'public-directory-cache'}},
         {urlPattern:/\/api\/public\/(donations|membership|receipts|campaign)/,handler:'NetworkOnly'},

@@ -1,57 +1,53 @@
-import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
+import { lazy, Suspense, useMemo } from 'react';
 import type { PublicInstitution } from '@/types/api';
+import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
+import type { AppMapMarker } from '@/shared/components/map/AppMap';
 
-const icons = new Map<string, L.DivIcon>();
-function markerIcon(type: string) {
-  if (!icons.has(type)) {
-    icons.set(type, L.divIcon({
-      className: 'public-place-marker',
-      html: `<span>${type === 'masjid' ? 'م' : type === 'school' ? 'س' : type === 'charity' ? 'خ' : 'د'}</span>`,
-      iconSize: [34, 34],
-      iconAnchor: [17, 34],
-    }));
-  }
-  return icons.get(type);
-}
-
-function MoveTracker({ onMove }: { onMove?: () => void }) {
-  useMapEvents({ moveend: () => onMove?.() });
-  return null;
-}
+const AppMap = lazy(() => import('@/shared/components/map/AppMap'));
 
 export default function PublicInstitutionMap({
   items,
   userLocation,
   onMove,
+  selectedMarkerId,
+  onMarkerSelect,
 }: {
   items: PublicInstitution[];
   userLocation?: { lat: number; lng: number };
-  onMove?: () => void;
+  onMove?: (center: { lat: number; lng: number }) => void;
+  selectedMarkerId?: string;
+  onMarkerSelect?: (markerId: string) => void;
 }) {
-  const center: [number, number] = userLocation
-    ? [userLocation.lat, userLocation.lng]
-    : [11.594, 37.390];
+  const markers = useMemo<AppMapMarker[]>(
+    () => items
+      .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng))
+      .map((item) => ({
+        id: item.id,
+        position: [item.lat, item.lng],
+        label: item.nameEn ?? item.nameAm,
+        secondary: item.zoneNameEn,
+        type: item.type,
+        photo: item.photos[0],
+        distanceKm: 'distanceKm' in item && typeof item.distanceKm === 'number' ? item.distanceKm : undefined,
+        href: `/directory/${item.type}/${item.id}`,
+        directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`,
+      })),
+    [items],
+  );
+
   return (
-    <MapContainer center={center} zoom={12} className="h-[480px] w-full rounded-xl">
-      <TileLayer
-        attribution="&copy; OpenStreetMap contributors"
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    <Suspense fallback={<LoadingSkeleton variant="page" />}>
+      <AppMap
+        markers={markers}
+        userLocation={userLocation}
+        selectedMarkerId={selectedMarkerId}
+        onMarkerSelect={onMarkerSelect}
+        onMapMoved={onMove}
+        fitBounds={!userLocation}
+        fitKey={markers.map((marker) => `${marker.id}:${marker.position.join(',')}`).sort().join('|')}
+        interactiveMode="cooperative"
+        heightClassName="h-[60vh] min-h-[320px] w-full"
       />
-      <MoveTracker onMove={onMove} />
-      {userLocation && <Marker position={[userLocation.lat, userLocation.lng]} icon={markerIcon('user')} />}
-      {items.filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng)).map((item) => (
-        <Marker key={item.id} position={[item.lat, item.lng]} icon={markerIcon(item.type)}>
-          <Popup>
-            <strong>{item.nameEn ?? item.nameAm}</strong>
-            <div className="mt-2">
-              <a href={`/directory/${item.type}/${item.id}`} className="text-primary underline">Open</a>
-              {' · '}
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`} target="_blank" rel="noreferrer" className="text-primary underline">Directions</a>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-    </MapContainer>
+    </Suspense>
   );
 }

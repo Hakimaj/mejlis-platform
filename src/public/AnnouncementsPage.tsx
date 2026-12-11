@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pin } from 'lucide-react';
+import { SmartImage } from '@/components/common/SmartImage';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -59,7 +60,7 @@ export default function AnnouncementsPage() {
       {result.isLoading ? <LoadingSkeleton variant="cards" /> : result.isError ? <ErrorState title="Announcements could not be loaded" onRetry={() => void result.refetch()} /> : items.length === 0 ? <EmptyState title="No announcements found" description="Try another search or category." /> : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => <Link key={item.id} to={`/announcements/${item.slug}${archived ? '?archived=true' : ''}`} className={`overflow-hidden rounded-xl border bg-card transition hover:shadow-md ${item.urgent ? 'border-destructive' : ''}`}>
-            {item.coverImage ? <img src={item.coverImage} alt="" className="h-40 w-full object-cover" /> : <div className="h-3 bg-primary/10" />}
+            <SmartImage src={item.coverImage} kind="announcement" className="h-40 w-full" aspectRatio="16 / 9" />
             <div className="space-y-2 p-4">
               <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-muted px-2 py-1 text-xs capitalize">{item.category}</span>{item.pinned && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Pin className="h-3 w-3" />Pinned</span>}{item.urgent && <span className="text-xs font-bold text-destructive">Urgent</span>}</div>
               <h2 className="text-lg font-semibold">{language === 'en' ? item.titleEn ?? item.titleAm : item.titleAm}</h2>

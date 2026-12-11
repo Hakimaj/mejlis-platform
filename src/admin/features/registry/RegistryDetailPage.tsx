@@ -29,6 +29,7 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FileUploader } from '@/components/common/FileUploader';
 import { InstitutionMapView } from '@/components/common/map/InstitutionMapView';
+import { SmartImage } from '@/components/common/SmartImage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -361,7 +362,7 @@ export default function RegistryDetailPage() {
                 <Button asChild variant="outline" size="sm"><a href={`/directory/${inst.type}/${inst.id}`} target="_blank" rel="noreferrer">{t('registry.publicProfile.openPublic')}</a></Button>
               )}
             </div>
-            {inst.photos?.[0] && <img src={inst.photos[0]} alt="" className="h-48 w-full rounded-lg object-cover" />}
+            <SmartImage src={inst.photos?.[0]} kind={inst.type === 'masjid' ? 'mosque' : inst.type === 'madrasa' ? 'madrasa' : inst.type === 'school' ? 'school' : 'charity'} className="h-48 w-full rounded-lg" aspectRatio="16 / 9" />
             <h3 className="text-lg font-semibold">{locale === 'en' ? inst.nameEn ?? inst.nameAm : inst.nameAm}</h3>
             <p className="text-sm text-muted-foreground">{locale === 'en' ? inst.publicDescriptionEn ?? inst.publicDescriptionAm : inst.publicDescriptionAm}</p>
             <div className="flex flex-wrap gap-2">

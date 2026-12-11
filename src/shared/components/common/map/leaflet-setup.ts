@@ -1,4 +1,3 @@
-import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
 export const DEFAULT_MAP_CENTER: [number, number] = [11.5936, 37.3908]; // Bahir Dar

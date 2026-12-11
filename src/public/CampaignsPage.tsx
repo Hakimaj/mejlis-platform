@@ -7,6 +7,7 @@ import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState } from '@/components/common/ErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FundTypeChip } from '@/components/common/FundTypeChip';
+import { SmartImage } from '@/components/common/SmartImage';
 
 export default function CampaignsPage() {
   const { t, i18n } = useTranslation();
@@ -37,7 +38,7 @@ export default function CampaignsPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{query.data?.items.map((campaign: any) => {
           const percent = campaign.goalAmount ? Math.min(100, Math.round(campaign.raisedAmount / campaign.goalAmount * 100)) : 0;
           const name = i18n.language === 'en' ? campaign.titleEn ?? campaign.titleAm : campaign.titleAm;
-          return <Link key={campaign.id} to={`/campaigns/${campaign.slug}`} className="overflow-hidden rounded-xl border bg-card hover:border-primary">{campaign.coverImage && <img src={campaign.coverImage} alt="" loading="lazy" className="h-44 w-full object-cover" />}<div className="p-4"><FundTypeChip fundType={campaign.fundType} /><h2 className="mt-3 font-semibold">{name}</h2><p className="mt-2 h-10 overflow-hidden text-sm text-muted-foreground">{i18n.language === 'en' ? campaign.publicSummaryEn ?? campaign.description : campaign.publicSummaryAm ?? campaign.description}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${percent}%` }} /></div><p className="mt-2 text-xs">ETB {campaign.raisedAmount.toLocaleString()} / {campaign.goalAmount.toLocaleString()}</p></div></Link>;
+          return <Link key={campaign.id} to={`/campaigns/${campaign.slug}`} className="overflow-hidden rounded-xl border bg-card hover:border-primary"><SmartImage src={campaign.coverImage} kind="campaign" className="h-44 w-full" aspectRatio="16 / 9" /><div className="p-4"><FundTypeChip fundType={campaign.fundType} /><h2 className="mt-3 font-semibold">{name}</h2><p className="mt-2 h-10 overflow-hidden text-sm text-muted-foreground">{i18n.language === 'en' ? campaign.publicSummaryEn ?? campaign.description : campaign.publicSummaryAm ?? campaign.description}</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${percent}%` }} /></div><p className="mt-2 text-xs">ETB {campaign.raisedAmount.toLocaleString()} / {campaign.goalAmount.toLocaleString()}</p></div></Link>;
         })}</div>}
     </div>
   );

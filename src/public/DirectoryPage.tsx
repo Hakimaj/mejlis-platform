@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Map as MapIcon, Search, LocateFixed } from 'lucide-react';
 import { publicApi } from './api';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
+import { SmartImage } from '@/components/common/SmartImage';
 import { ErrorState } from '@/components/common/ErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useUiStore } from '@/stores/ui';
@@ -28,12 +29,17 @@ export default function DirectoryPage() {
   });
   const [geoState, setGeoState] = useState<'idle' | 'asking' | 'granted' | 'denied' | 'unavailable' | 'timeout'>('idle');
   const [searchAreaMoved, setSearchAreaMoved] = useState(false);
+  const [searchAreaCenter, setSearchAreaCenter] = useState<{ lat: number; lng: number }>();
+  const [searchAreaPending, setSearchAreaPending] = useState(false);
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string>();
+  const searchAreaTimer = useRef<number>();
+  const searchAreaActionTimer = useRef<number>();
   const radius = Number(params.get('radius') ?? 5);
   const q = params.get('q') ?? '';
   const amenities = params.getAll('amenity') as PublicAmenity[];
   const nearby = params.get('near') === '1';
   const query = useQuery({
-    queryKey: ['public-institutions', type, q, params.toString()],
+    queryKey: ['public-institutions', type, q, params.toString(), location?.lat, location?.lng],
     queryFn: () => nearby && location
       ? publicApi.nearby({ lat: location.lat, lng: location.lng, radiusKm: radius, type, amenities, limit: 50 }).then((result) => ({ items: result.items, total: result.items.length, page: 1, pageSize: 50 }))
       : publicApi.institutions({
@@ -53,6 +59,35 @@ export default function DirectoryPage() {
   useEffect(() => {
     void i18n.changeLanguage(language);
   }, [language, i18n]);
+
+  useEffect(() => {
+    if (mapMode || !selectedMarkerId) return;
+    document.getElementById(`institution-card-${selectedMarkerId}`)?.scrollIntoView({
+      block: 'center',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }, [mapMode, selectedMarkerId]);
+
+  useEffect(() => () => {
+    window.clearTimeout(searchAreaTimer.current);
+    window.clearTimeout(searchAreaActionTimer.current);
+  }, []);
+
+  const handleMapMoved = useCallback((center: { lat: number; lng: number }) => {
+    setSearchAreaCenter(center);
+    window.clearTimeout(searchAreaTimer.current);
+    searchAreaTimer.current = window.setTimeout(() => setSearchAreaMoved(true), 400);
+  }, []);
+
+  const searchThisArea = () => {
+    window.clearTimeout(searchAreaActionTimer.current);
+    setSearchAreaPending(true);
+    searchAreaActionTimer.current = window.setTimeout(() => {
+      if (searchAreaCenter) setLocation(searchAreaCenter);
+      setSearchAreaMoved(false);
+      setSearchAreaPending(false);
+    }, 400);
+  };
 
   const updateParam = (key: string, value?: string) => {
     setParams((current) => {
@@ -134,16 +169,27 @@ export default function DirectoryPage() {
       {query.isLoading ? <LoadingSkeleton variant="cards" /> : query.isError ? <ErrorState onRetry={() => void query.refetch()} /> :
         count === 0 ? <EmptyState title={t('directory.empty')} /> : mapMode ? (
           <div className="relative">
-            {searchAreaMoved && <button type="button" onClick={() => setSearchAreaMoved(false)} className="absolute left-1/2 top-3 z-[1000] min-h-11 -translate-x-1/2 rounded-md bg-card px-4 text-sm shadow">{t('directory.searchArea')}</button>}
+            {searchAreaMoved && <button type="button" disabled={searchAreaPending} onClick={searchThisArea} className="absolute left-1/2 top-3 z-[500] min-h-11 -translate-x-1/2 rounded-md bg-card px-4 text-sm shadow disabled:opacity-60">{t('directory.searchArea')}</button>}
             <Suspense fallback={<LoadingSkeleton variant="page" />}>
-              <PublicInstitutionMap items={namedItems} userLocation={location ?? undefined} onMove={() => setSearchAreaMoved(true)} />
+              <PublicInstitutionMap
+                items={namedItems}
+                userLocation={location ?? undefined}
+                selectedMarkerId={selectedMarkerId}
+                onMarkerSelect={(id) => { setSelectedMarkerId(id); setMapMode(false); }}
+                onMove={handleMapMoved}
+              />
             </Suspense>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {namedItems.map((item) => (
-              <Link key={item.id} to={`/directory/${item.type}/${item.id}`} className="overflow-hidden rounded-xl border bg-card hover:border-primary">
-                {item.photos[0] && <img src={item.photos[0]} alt="" loading="lazy" className="h-44 w-full object-cover" />}
+              <Link id={`institution-card-${item.id}`} key={item.id} to={`/directory/${item.type}/${item.id}`} onMouseEnter={() => setSelectedMarkerId(item.id)} onFocus={() => setSelectedMarkerId(item.id)} className={`overflow-hidden rounded-xl border bg-card hover:border-primary ${selectedMarkerId === item.id ? 'border-primary ring-2 ring-primary/30' : ''}`}>
+                <SmartImage
+                  src={item.photos[0]}
+                  kind={item.type === 'masjid' ? 'mosque' : item.type === 'madrasa' ? 'madrasa' : item.type === 'school' ? 'school' : 'charity'}
+                  className="h-44 w-full"
+                  aspectRatio="16 / 9"
+                />
                 <div className="p-4">
                   <h2 className="font-semibold">{item.displayName}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{language === 'en' ? item.subCityNameEn : item.subCityNameAm} · {language === 'en' ? item.zoneNameEn : item.zoneNameAm}</p>

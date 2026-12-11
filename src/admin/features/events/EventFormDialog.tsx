@@ -5,6 +5,7 @@ import type { Event } from '@/types';
 import { useCampaigns } from '@/hooks/use-phase3-queries';
 import { usePhase3Mutations } from '@/hooks/use-phase3-mutations';
 import { FileUploader } from '@/components/common/FileUploader';
+import { fileAsDataUrl } from '@/shared/media/file';
 import { MapPicker } from '@/components/common/map/MapPicker';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
@@ -205,7 +206,16 @@ export function EventFormDialog({ open, onOpenChange, event }: EventFormDialogPr
           <FileUploader
             accept=".jpg,.jpeg,.png"
             onChange={(f) => {
-              if (f) setCoverImage(`/mock/events/${f.name}`);
+              if (!f) {
+                setCoverImage(undefined);
+                return;
+              }
+              void fileAsDataUrl(f)
+                .then(setCoverImage)
+                .catch((error: unknown) => {
+                  console.error('Could not read event cover image.', error);
+                  toast.error(t('upload.readFailed'));
+                });
             }}
           />
         </div>

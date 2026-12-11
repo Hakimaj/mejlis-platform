@@ -1,4 +1,6 @@
 import type { Event, EventRegistration, PaymentStatus } from '@/types';
+import { pickMedia } from '@/shared/media/catalog';
+import type { MediaTag } from '@/shared/media/catalog';
 
 const NOW = new Date();
 
@@ -97,11 +99,20 @@ const eventSeeds: Array<Omit<Event, 'id' | 'registeredCount'>> = [
   },
 ];
 
-export const events: Event[] = eventSeeds.map((seed, index) => ({
-  ...seed,
-  id: `evt-${String(index + 1).padStart(2, '0')}`,
-  registeredCount: 14 + index * 11,
-}));
+function eventMediaTags(seed: Event) : MediaTag[] {
+  const title = `${seed.titleAm} ${seed.titleEn ?? ''}`.toLowerCase();
+  if (title.includes('ramadan') || title.includes('ረመዳን')) return ['ramadan', 'iftar'];
+  if (title.includes('quran') || title.includes('ቁርአን')) return ['quran-study', 'education'];
+  if (seed.type === 'meeting' || seed.type === 'conference') return ['meeting'];
+  if (title.includes('hajj') || title.includes('ሐጅ')) return ['hajj'];
+  return ['general'];
+}
+
+export const events: Event[] = eventSeeds.map((seed, index) => {
+  const id = `evt-${String(index + 1).padStart(2, '0')}`;
+  const event = { ...seed, id, registeredCount: 14 + index * 11 };
+  return { ...event, coverImage: pickMedia(eventMediaTags(event), id)?.id };
+});
 
 const REGISTRATION_NAMES = [
   'አቶ አህመድ ሰሊም',

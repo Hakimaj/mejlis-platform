@@ -11,6 +11,32 @@
     "phase": "Phase 1",
     "offlineBanner": "You are offline. Check your internet connection."
   },
+  "media": {
+    "samplePhoto": "Sample photo",
+    "photoLabel": "Photo:",
+    "gallery": "Photo gallery",
+    "openGallery": "Open photo gallery",
+    "openPhoto": "Open photo {{number}}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
+  },
+  "map": {
+    "ariaLabel": "Interactive map. Use arrow keys to pan and plus or minus to zoom.",
+    "attribution": "© OpenStreetMap contributors",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "myLocation": "Show my location",
+    "fullscreen": "Fullscreen map",
+    "openMap": "Open map",
+    "open": "Open",
+    "directions": "Directions",
+    "locations": "locations",
+    "touchHint": "Use two fingers to move the map",
+    "wheelHint": "Use {{modifier}} + scroll to zoom the map",
+    "tilesFailed": "Map tiles could not be loaded.",
+    "retry": "Retry",
+    "locationFailed": "Your location could not be read."
+  },
   "nav": {
     "groups": {
       "overview": "Overview",
@@ -652,6 +678,7 @@
     "uploading": "Uploading...",
     "uploaded": "Uploaded",
     "remove": "Remove",
+    "readFailed": "The selected image could not be read.",
     "preview": "Preview",
     "dropHere": "Drop to upload"
   },

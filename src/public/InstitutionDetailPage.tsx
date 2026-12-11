@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,10 @@ import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState } from '@/components/common/ErrorState';
 import { useUiStore } from '@/stores/ui';
 import { formatKebele } from '@/lib/localize';
+import { SmartImageGallery } from '@/components/common/SmartImageGallery';
+import type { AppMapMarker } from '@/shared/components/map/AppMap';
+
+const AppMap = lazy(() => import('@/shared/components/map/AppMap'));
 
 export default function InstitutionDetailPage() {
   const { id = '', type = 'masjids' } = useParams();
@@ -54,7 +58,12 @@ export default function InstitutionDetailPage() {
   return (
     <article className="mx-auto max-w-4xl space-y-6">
       <Link to={`/directory/${typeDirectory[item.type] ?? type}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4" />{t('directory.back')}</Link>
-      {item.photos[0] && <img src={item.photos[0]} alt={name} loading="lazy" className="h-64 w-full rounded-xl object-cover sm:h-96" />}
+      <SmartImageGallery
+        images={item.photos ?? []}
+        kind={item.type === 'masjid' ? 'mosque' : item.type === 'madrasa' ? 'madrasa' : item.type === 'school' ? 'school' : 'charity'}
+        className="h-64 w-full rounded-xl sm:h-96"
+        aspectRatio="16 / 9"
+      />
       <header><h1 className="text-3xl font-bold">{name}</h1><p className="mt-2 text-muted-foreground">{language === 'en' ? item.subCityNameEn : item.subCityNameAm} · {formatKebele(item.kebele, language)} · {language === 'en' ? item.zoneNameEn : item.zoneNameAm}</p></header>
       <p className="text-base leading-7">{language === 'en' ? item.publicDescriptionEn ?? item.publicDescriptionAm : item.publicDescriptionAm}</p>
       {language === 'en' && !item.publicDescriptionEn && item.publicDescriptionAm && <p className="text-xs text-muted-foreground">{t('directory.amharicOnly')}</p>}
@@ -68,6 +77,24 @@ export default function InstitutionDetailPage() {
         <button type="button" onClick={() => void share()} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-4 text-sm"><Share2 className="h-4 w-4" />{t('common.share')}</button>
         <button type="button" onClick={() => setReportOpen((value) => !value)} className="min-h-11 rounded-md border px-4 text-sm">{t('directory.reportCorrection')}</button>
       </div>
+      <section aria-label={t('map.ariaLabel')}>
+        <Suspense fallback={<LoadingSkeleton variant="page" />}>
+          <AppMap
+            markers={[{
+              id: item.id,
+              position: [item.lat, item.lng],
+              label: name,
+              type: item.type,
+              photo: item.photos[0],
+              directionsUrl: destination,
+            } satisfies AppMapMarker]}
+            center={[item.lat, item.lng]}
+            zoom={13}
+            interactiveMode="static"
+            heightClassName="h-64 min-h-[320px]"
+          />
+        </Suspense>
+      </section>
       {reportOpen && <form onSubmit={(event) => { event.preventDefault(); void report.mutateAsync(); }} className="space-y-3 rounded-xl border p-4">
         <h2 className="font-semibold">{t('directory.reportCorrection')}</h2>
         <select value={reportType} onChange={(event) => setReportType(event.target.value as typeof reportType)} className="h-11 w-full rounded-md border bg-background px-3"><option value="wrong_info">{t('directory.report.wrongInfo')}</option><option value="closed">{t('directory.report.closed')}</option><option value="new_place">{t('directory.report.newPlace')}</option><option value="other">{t('directory.report.other')}</option></select>

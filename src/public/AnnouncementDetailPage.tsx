@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/calendar';
 import { useUiStore } from '@/stores/ui';
 import { publicApi } from './api';
 import { RichTextBody } from './RichTextBody';
+import { SmartImage } from '@/components/common/SmartImage';
 
 export default function AnnouncementDetailPage() {
   const { slug = '' } = useParams();
@@ -46,7 +47,7 @@ export default function AnnouncementDetailPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <Link to={`/announcements${archived ? '?archived=true' : ''}`} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Back to list</Link>
-      {item.coverImage && <img src={item.coverImage} alt="" className="mt-5 max-h-[440px] w-full rounded-xl object-cover" />}
+      <SmartImage src={item.coverImage} kind="announcement" className="mt-5 max-h-[440px] w-full rounded-xl" aspectRatio="16 / 9" showCredit />
       {preview && <div role="status" className="mt-4 rounded-md border border-amber-500 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 print:hidden">Preview, not published</div>}
       <div className="mt-6 flex flex-wrap items-center gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs capitalize">{item.category}</span>{item.urgent && <span className="rounded-full bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">Urgent</span>}{item.pinned && <span className="rounded-full bg-muted px-3 py-1 text-xs">Pinned</span>}</div>
       <h1 className="mt-3 text-3xl font-bold">{language === 'en' ? item.titleEn ?? item.titleAm : item.titleAm}</h1>

@@ -1,4 +1,6 @@
 import type { Announcement } from '@/types';
+import { pickMedia } from '@/shared/media/catalog';
+import type { MediaTag } from '@/shared/media/catalog';
 
 const now = new Date();
 
@@ -17,7 +19,23 @@ function announcement(
 ): Announcement {
   const { createdOffset = -2, attachments = [], ...fields } = input;
   const createdAt = atOffset(createdOffset, 8);
-  return { ...fields, attachments, createdAt, updatedAt: createdAt };
+  const categoryTags: Record<Announcement['category'], MediaTag[]> = {
+    program: ['education', 'quran-study'],
+    ramadan: ['ramadan', 'iftar'],
+    eid: ['eid'],
+    hajj: ['hajj'],
+    meeting: ['meeting'],
+    campaign: ['mosque-construction', 'giving'],
+    urgent: ['general'],
+    general: ['general'],
+  };
+  return {
+    ...fields,
+    coverImage: fields.coverImage ?? pickMedia(categoryTags[fields.category], fields.id)?.id,
+    attachments,
+    createdAt,
+    updatedAt: createdAt,
+  };
 }
 
 export const announcements: Announcement[] = [
@@ -107,7 +125,6 @@ export const announcements: Announcement[] = [
     scopeLevel: 'institution',
     zoneId: 'z-bahirdar',
     institutionId: 'inst-m-001',
-    coverImage: '/mock/announcements/jamia-building.jpg',
     publishAt: atOffset(-1),
     pinned: true,
     urgent: false,

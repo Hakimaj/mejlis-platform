@@ -5,6 +5,8 @@ import type {
   InstitutionType,
   LandStatus,
 } from '@/types';
+import { pickMedia } from '@/shared/media/catalog';
+import type { MediaTag } from '@/shared/media/catalog';
 import { cities, subCities, zones } from './geography';
 
 const NOW = new Date();
@@ -256,6 +258,14 @@ const publicMasjidNames = [
   'Al-Shifa Mosque',
 ];
 
+export function institutionMediaTags(type: InstitutionType): MediaTag[] {
+  if (type === 'masjid') return ['mosque-exterior'];
+  if (type === 'madrasa') return ['madrasa-class', 'quran-study'];
+  if (type === 'school') return ['school', 'classroom'];
+  if (type === 'charity') return ['giving', 'food-distribution'];
+  return [];
+}
+
 export const institutions: Institution[] = [...masjids, ...regionalMasjids, ...otherInstitutions].map((item, index) => {
   const isPublicType = ['masjid', 'madrasa', 'school', 'charity'].includes(item.type);
   const publicMasjidIndex = item.type === 'masjid' ? masjids.findIndex((masjid) => masjid.id === item.id) : -1;
@@ -265,6 +275,11 @@ export const institutions: Institution[] = [...masjids, ...regionalMasjids, ...o
     item.type === 'charity';
   const baseLat = item.lat ?? 11.594;
   const baseLng = item.lng ?? 37.390;
+  const mediaTags = institutionMediaTags(item.type);
+  const photos = isPublicType && shouldPublic && mediaTags.length > 0
+    ? [pickMedia(mediaTags, `${item.id}-cover`)?.id, pickMedia(mediaTags, `${item.id}-gallery-1`)?.id]
+        .filter((mediaId): mediaId is string => Boolean(mediaId))
+    : [];
   return {
     ...item,
     nameEn: item.nameEn ?? (item.type === 'masjid' && publicMasjidIndex >= 0
@@ -278,10 +293,7 @@ export const institutions: Institution[] = [...masjids, ...regionalMasjids, ...o
     khutbahLanguages: isPublicType && shouldPublic ? ['Amharic', 'Arabic'] : [],
     publicDescriptionAm: isPublicType && shouldPublic ? `ይህ የ${item.nameAm} የህዝብ መግለጫ ነው።` : undefined,
     publicDescriptionEn: isPublicType && shouldPublic ? `Public information about ${item.nameEn ?? item.nameAm}.` : undefined,
-    photos: isPublicType && shouldPublic ? [
-      `https://picsum.photos/seed/${item.id}-1/900/600`,
-      `https://picsum.photos/seed/${item.id}-2/900/600`,
-    ] : [],
+    photos,
     lat: item.type === 'masjid' && publicMasjidIndex >= 0
       ? 11.594 + ((publicMasjidIndex % 8) - 4) * 0.004
       : baseLat,

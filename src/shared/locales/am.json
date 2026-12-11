@@ -11,6 +11,32 @@
     "phase": "ደረጃ 1",
     "offlineBanner": "ከበይነመረብ ተቋርጠዋል። የአውታረ መረብ ግንኙነትዎን ያረጋግጡ።"
   },
+  "media": {
+    "samplePhoto": "የናሙና ፎቶ",
+    "photoLabel": "ፎቶ፦",
+    "gallery": "የፎቶ ማዕከለ-ስዕላት",
+    "openGallery": "የፎቶ ማዕከለ-ስዕላትን ክፈት",
+    "openPhoto": "ፎቶ {{number}}ን ክፈት",
+    "previousPhoto": "ያለፈው ፎቶ",
+    "nextPhoto": "ቀጣዩ ፎቶ"
+  },
+  "map": {
+    "ariaLabel": "ተለዋዋጭ ካርታ። ለማንቀሳቀስ የቀስት ቁልፎችን፣ ለማጉላት ፕላስ ወይም ሚነስ ይጠቀሙ።",
+    "attribution": "© OpenStreetMap contributors",
+    "zoomIn": "ካርታውን አጉላ",
+    "zoomOut": "ካርታውን አሳንስ",
+    "myLocation": "አሁን ያሉበትን ቦታ አሳይ",
+    "fullscreen": "ካርታውን ሙሉ ማያ አድርግ",
+    "openMap": "ካርታውን ክፈት",
+    "open": "ክፈት",
+    "directions": "መንገድ አሳይ",
+    "locations": "ቦታዎች",
+    "touchHint": "ካርታውን ለማንቀሳቀስ ሁለት ጣቶችን ይጠቀሙ",
+    "wheelHint": "ካርታውን ለማጉላት {{modifier}} + ማሸብለል ይጠቀሙ",
+    "tilesFailed": "የካርታ ንጣፎች መጫን አልቻሉም።",
+    "retry": "እንደገና ሞክር",
+    "locationFailed": "ያሉበትን ቦታ ማግኘት አልተቻለም።"
+  },
   "nav": {
     "groups": {
       "overview": "አጠቃላይ እይታ",
@@ -651,6 +677,7 @@
     "uploading": "በመጫን ላይ...",
     "uploaded": "ተጭኗል",
     "remove": "አስወግድ",
+    "readFailed": "የተመረጠውን ምስል ማንበብ አልተቻለም።",
     "preview": "ቅድመ እይታ",
     "dropHere": "ለመጫን እዚህ ይልቀቁ"
   },

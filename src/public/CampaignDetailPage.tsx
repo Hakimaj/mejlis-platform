@@ -8,6 +8,7 @@ import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState } from '@/components/common/ErrorState';
 import { FundTypeChip } from '@/components/common/FundTypeChip';
 import { useUiStore } from '@/stores/ui';
+import { SmartImageGallery } from '@/components/common/SmartImageGallery';
 
 export default function CampaignDetailPage() {
   const { slug = '' } = useParams();
@@ -22,7 +23,7 @@ export default function CampaignDetailPage() {
   const percent = item.goalAmount ? Math.min(100, Math.round(item.raisedAmount / item.goalAmount * 100)) : 0;
   return (
     <div className="space-y-6 pb-20 md:pb-0">
-      {item.coverImage && <img src={item.coverImage} alt="" className="h-64 w-full rounded-xl object-cover sm:h-96" />}
+      <SmartImageGallery images={[item.coverImage, ...(item.galleryImages ?? [])].filter((image): image is string => Boolean(image))} kind="campaign" className="h-64 w-full rounded-xl sm:h-96" aspectRatio="16 / 9" />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <article className="space-y-5">
           <FundTypeChip fundType={item.fundType} />
